@@ -1,1 +1,1556 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Data — Ghana Property Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{
+  --navy:#0b2a4a; --navy2:#123c63; --teal:#0f9d8f; --blue:#1a4d8f;
+  --bg:#f3f4f6; --line:#d8dee6; --muted:#8a94a3; --red:#c5221f; --green:#0d652d;
+}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
+#app{display:flex;height:100vh}
+#sidebar{width:360px;min-width:300px;max-width:420px;background:#fff;display:flex;flex-direction:column;border-right:1px solid var(--line);box-shadow:2px 0 12px rgba(0,0,0,.06);z-index:20;transition:margin-left .25s;position:relative;overflow:hidden}
+#sidebar.collapsed{margin-left:-360px}
+#mapWrap{flex:1;position:relative}
+#map{position:absolute;inset:0}
+.sb-head{background:var(--navy);color:#fff;padding:12px 14px;position:relative;z-index:30}
+.sb-head .row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sb-head h1{font-size:16px;margin:0;font-weight:700}
+.sb-head .stats{font-size:11px;color:#c9d6e4;margin-top:3px}
+.icon-btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.icon-btn:hover{background:rgba(255,255,255,.22)}
+#menuPanel{background:#fff;border-bottom:1px solid var(--line);overflow-y:auto;max-height:0;transition:max-height .28s ease-out;flex-shrink:0;position:relative;z-index:25;border-left:3px solid var(--green)}
+#menuPanel.open{max-height:70vh;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.menu-section{padding:4px 0;border-bottom:1px solid #eef1f4}
+.menu-section:last-child{border-bottom:none}
+.menu-section h4{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:0;padding:8px 16px 4px}
+.menu-item{display:flex;align-items:flex-start;gap:10px;padding:9px 16px;font-size:13px;cursor:pointer;color:#111;background:none;border:none;width:100%;text-align:left;font-family:inherit;line-height:1.3}
+.menu-item:hover{background:#eef4fb}
+.menu-item .mi-icon{width:20px;text-align:center;font-size:15px;flex-shrink:0;margin-top:1px}
+.menu-item .mi-label{flex:1;font-weight:600}
+.menu-item .mi-hint{font-size:10.5px;color:var(--muted);margin-top:2px;display:block;font-weight:400}
+.menu-item.primary{background:var(--green);color:#fff}
+.menu-item.primary:hover{filter:brightness(1.08)}
+.menu-item.primary .mi-hint{color:#d4ecd9}
+.menu-item.danger{color:var(--red)}
+.sb-search{padding:10px 12px;border-bottom:1px solid var(--line);background:#fafbfc;flex-shrink:0}
+.sb-search input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.sb-search input:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(18,60,99,.1)}
+.sb-body{flex:1;overflow-y:auto;padding:6px 0}
+.layer{padding:10px 14px;border-bottom:1px solid #eef1f4}
+.layer-head{display:flex;align-items:center;gap:8px}
+.layer-head input[type=checkbox]{width:15px;height:15px;accent-color:var(--navy2);cursor:pointer;flex-shrink:0}
+.layer-head .title{font-weight:700;font-size:13px;flex:1}
+.layer-head .sub{font-size:10.5px;color:var(--muted);font-weight:500}
+.legend{margin-top:8px;padding-left:23px}
+.legend-item{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;font-size:12.5px;cursor:pointer;user-select:none}
+.legend-item:hover{background:#f1f5f9}
+.legend-item.dim{opacity:.35}
+.legend-item .pin{width:11px;height:11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);flex-shrink:0;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.legend-item .label{flex:1}
+.legend-item .count{font-size:10.5px;color:var(--muted);background:#eef1f4;padding:1px 7px;border-radius:10px;font-weight:600}
+.legend-item .clear{font-size:10px;color:var(--navy2);font-weight:700;margin-left:4px}
+.sb-foot{border-top:1px solid var(--line);padding:8px 14px;font-size:10px;color:var(--muted);background:#fafbfc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;flex-shrink:0}
+.sb-foot a{color:var(--navy2);text-decoration:none}
+#toggleSidebar{position:absolute;top:12px;left:12px;z-index:800;background:#fff;border:none;border-radius:8px;width:36px;height:36px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:16px}
+#toggleSidebar:hover{background:#f1f5f9}
+.adding-mode #map{cursor:crosshair}
+.adding-banner{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 16px;border-radius:24px;font-size:12px;z-index:800;display:none;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.adding-mode .adding-banner{display:block}
+.fab-stack{position:absolute;right:14px;bottom:24px;z-index:900;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.fab{background:#fff;border:none;border-radius:50%;width:44px;height:44px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.22);font-size:18px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.fab:hover{transform:scale(1.08);background:#f1f5f9}
+.fab.primary{background:var(--green);color:#fff;width:52px;height:52px;font-size:22px}
+.fab.primary:hover{filter:brightness(1.1);background:var(--green)}
+.fab.voice-active{background:var(--red)!important;color:#fff!important;animation:voice-pulse 1.5s ease-in-out infinite}
+.fab:disabled{opacity:.4;cursor:not-allowed}
+.fab-wrap{position:relative;display:flex;align-items:center}
+.fab-label{background:var(--navy);color:#fff;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;opacity:0;transform:translateX(6px);transition:.15s;pointer-events:none;position:absolute;right:64px;top:50%;margin-top:-11px}
+.fab-wrap:hover .fab-label{opacity:1;transform:translateX(0)}
+@keyframes voice-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(197,34,31,.7)}
+  50%{box-shadow:0 0 0 14px rgba(197,34,31,0)}
+}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:5000;padding:12px;overflow-y:auto;align-items:flex-start;justify-content:center}
+.overlay.open{display:flex}
+.card{background:#fff;width:100%;max-width:640px;border-radius:14px;box-shadow:0 12px 48px rgba(0,0,0,.35);margin:auto;display:flex;flex-direction:column;max-height:92vh}
+.card-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;background:#fafbfc;border-radius:14px 14px 0 0}
+.card-head .ttl{flex:1;font-size:15px;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-head .actions{display:flex;gap:4px}
+.card-head button{background:#eef1f4;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.card-head button:hover{background:#e1e7ee}
+.card-head button.del:hover{background:#fce8e6;color:var(--red)}
+.card-body{padding:14px 16px;overflow-y:auto;flex:1}
+.kv{width:100%;border-collapse:collapse;font-size:12.5px}
+.kv tr{border-bottom:1px solid #f0f3f6}
+.kv td{padding:7px 4px;vertical-align:top}
+.kv td.k{color:var(--muted);font-weight:600;width:44%;white-space:nowrap}
+.kv td.v{color:#111;word-break:break-word}
+.kv .no-val{color:var(--muted);font-style:italic}
+.loc-bar{margin-top:14px;padding:10px 12px;background:#eef4fb;border:1px solid #cfe0f2;border-radius:10px;font-size:11.5px;color:#0b2a4a}
+.loc-bar .coords{font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.loc-bar a{color:var(--blue);font-weight:700;text-decoration:none;margin-left:6px}
+.card-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;background:#fafbfc;border-radius:0 0 14px 14px}
+.card-foot button{flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.b-green{background:var(--green);color:#fff}
+.b-navy{background:var(--navy);color:#fff}
+.b-grey{background:#e5e7eb;color:#111}
+.b-green:disabled{opacity:.45;cursor:not-allowed}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:3px;position:relative}
+.field label{font-size:11.5px;font-weight:700;color:#333}
+.field input,.field select,.field textarea{padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(18,60,99,.1)}
+.field input.invalid,.field select.invalid,.field textarea.invalid{border-color:var(--red);background:#fff5f5}
+.field .err{color:var(--red);font-size:10.5px;display:none}
+.field .err.show{display:block}
+.field .hint-line{font-size:10px;color:var(--muted);margin-top:2px;min-height:12px}
+.field .hint-line.ok{color:var(--green);font-weight:600}
+.section-title{grid-column:1/-1;font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;margin-top:6px;padding-top:8px;border-top:1px solid #eef1f4}
+.sugg{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;max-height:180px;overflow-y:auto;z-index:6000;display:none;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.sugg.show{display:block}
+.sugg div{padding:8px 10px;font-size:12.5px;cursor:pointer}
+.sugg div:hover{background:#e8f0fe}
+.sugg .add-new{color:var(--navy);font-weight:700;border-top:1px dashed #d0d7e0}
+.unit-row{display:grid;grid-template-columns:2fr 1fr;gap:6px}
+.required-star{color:var(--red);font-weight:700}
+
+/* WIZARD */
+.wiz-step{display:none}
+.wiz-step.active{display:block}
+.wiz-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eef1f4}
+.wiz-badge{background:var(--navy);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.wiz-title{font-size:14px;font-weight:700;color:var(--navy)}
+.wiz-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.radio-card{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.radio-card label{display:flex;align-items:flex-start;gap:10px;padding:14px;border:2px solid var(--line);border-radius:10px;cursor:pointer;transition:.15s;background:#fff}
+.radio-card label:hover{border-color:var(--navy2);background:#f8fbff}
+.radio-card input[type=radio]{margin-top:2px;accent-color:var(--navy2);width:18px;height:18px;flex-shrink:0}
+.radio-card label.selected{border-color:var(--green);background:#f3fbf5;box-shadow:0 0 0 3px rgba(13,101,45,.08)}
+.radio-card .rc-title{font-size:14px;font-weight:700;color:var(--navy)}
+.radio-card .rc-desc{font-size:11.5px;color:var(--muted);margin-top:2px}
+.wiz-nav{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #eef1f4}
+.wiz-nav button{flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+
+/* FX */
+.fx-banner{background:#eef7ff;border:1px solid #7aa7d9;border-radius:8px;padding:8px 12px;font-size:12px;color:#0b2a4a;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.fx-banner .rate{font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.fx-banner .refresh{background:#fff;border:1px solid #7aa7d9;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;color:var(--navy);font-weight:600}
+
+/* VOICE UI */
+.voice-status{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
+  background:var(--navy);color:#fff;border-radius:16px;
+  padding:12px 16px;display:none;align-items:center;gap:12px;
+  z-index:9500;box-shadow:0 8px 32px rgba(0,0,0,.35);
+  max-width:calc(100vw - 32px);min-width:300px;
+}
+.voice-status.active{display:flex}
+.voice-status .vs-mic{
+  width:36px;height:36px;border-radius:50%;background:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;animation:voice-pulse 1.5s ease-in-out infinite;
+  flex-shrink:0;
+}
+.voice-status .vs-text{flex:1;min-width:0}
+.voice-status .vs-label{font-size:10px;color:#c9d6e4;text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+.voice-status .vs-heard{font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-status button{background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;flex-shrink:0}
+
+.voice-help-list{list-style:none;padding:0;margin:0}
+.voice-help-list li{padding:8px 16px;border-bottom:1px solid #f0f3f6;font-size:12.5px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.voice-help-list li:last-child{border-bottom:none}
+.voice-help-list .cmd{font-family:ui-monospace,Menlo,monospace;background:#eef4fb;padding:3px 9px;border-radius:5px;font-size:11px;color:var(--navy);font-weight:700;white-space:nowrap}
+.voice-help-section{padding:12px 16px 4px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;background:#fafbfc}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;z-index:10000;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media print{ #sidebar,#toggleSidebar,.fab-stack,.adding-banner,.toast,.overlay,.voice-status{display:none!important} #mapWrap{position:static;height:100vh} #map{height:100vh!important} }
+@media(max-width:640px){
+  #app{flex-direction:column}
+  #sidebar{width:100%;max-width:none;height:50vh;order:2;border-right:none;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+  #sidebar.collapsed{margin-left:0;height:0;min-height:0;overflow:hidden;border-top:none}
+  #mapWrap{order:1;height:50vh}
+  .form-grid{grid-template-columns:1fr}
+  .fab-stack{bottom:16px;right:10px}
+  #menuPanel.open{max-height:50vh}
+  .voice-status{bottom:12px;min-width:auto;width:calc(100vw - 24px)}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="sb-head">
+      <div class="row1">
+        <div style="flex:1;min-width:0">
+          <h1>📊 Market Data</h1>
+          <div class="stats" id="stats">0 properties</div>
+        </div>
+        <button class="icon-btn" id="menuBtn" onclick="toggleMenu(event)" title="Menu">⋮</button>
+        <button class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Collapse">◀</button>
+      </div>
+    </div>
+
+    <div id="menuPanel" role="menu">
+      <div class="menu-section">
+        <h4>Map</h4>
+        <button class="menu-item" onclick="closeMenu();openEdit(null)"><span class="mi-icon">➕</span><span class="mi-label">Add Property<span class="mi-hint">Create a new pin</span></span></button>
+        <button class="menu-item" onclick="closeMenu();copyMap()"><span class="mi-icon">📋</span><span class="mi-label">Copy Map<span class="mi-hint">Shareable link with data</span></span></button>
+        <button class="menu-item" onclick="closeMenu();embedMap()"><span class="mi-icon">🔗</span><span class="mi-label">Embed on Website<span class="mi-hint">Copy iframe snippet</span></span></button>
+        <button class="menu-item" onclick="closeMenu();printMap()"><span class="mi-icon">🖨</span><span class="mi-label">Print Map<span class="mi-hint">Save as PDF or paper</span></span></button>
+      </div>
+      <div class="menu-section">
+        <h4>Export</h4>
+        <button class="menu-item primary" onclick="closeMenu();exportKML()"><span class="mi-icon">⬇</span><span class="mi-label">Export KML<span class="mi-hint">Google My Maps–ready</span></span></button>
+        <button class="menu-item" onclick="closeMenu();exportCSV()"><span class="mi-icon">📊</span><span class="mi-label">Export Excel / CSV<span class="mi-hint">Excel & My Maps ready</span></span></button>
+        <button class="menu-item" onclick="closeMenu();exportKMZ()"><span class="mi-icon">📦</span><span class="mi-label">Export KMZ<span class="mi-hint">Zipped KML</span></span></button>
+        <button class="menu-item" onclick="closeMenu();exportGeoJSON()"><span class="mi-icon">🌐</span><span class="mi-label">Export GeoJSON<span class="mi-hint">For GIS tools</span></span></button>
+      </div>
+      <div class="menu-section">
+        <h4>Google My Maps</h4>
+        <button class="menu-item" onclick="closeMenu();openMyMapsImport()"><span class="mi-icon">🗺</span><span class="mi-label">Import to My Maps<span class="mi-hint">Opens My Maps to upload</span></span></button>
+      </div>
+      <div class="menu-section">
+        <h4>Data</h4>
+        <button class="menu-item" onclick="closeMenu();exportJSON()"><span class="mi-icon">💾</span><span class="mi-label">Backup (JSON)<span class="mi-hint">Full database snapshot</span></span></button>
+        <button class="menu-item" onclick="closeMenu();importJSON()"><span class="mi-icon">📥</span><span class="mi-label">Restore (JSON)<span class="mi-hint">Load a backup</span></span></button>
+        <button class="menu-item danger" onclick="closeMenu();clearAll()"><span class="mi-icon">🗑</span><span class="mi-label">Clear All Data<span class="mi-hint">Cannot be undone</span></span></button>
+      </div>
+    </div>
+
+    <div class="sb-search">
+      <input type="text" id="searchBox" placeholder="Search property, developer, area…" oninput="refresh()">
+    </div>
+
+    <div class="sb-body">
+      <div class="layer">
+        <div class="layer-head">
+          <input type="checkbox" id="layerTx" checked onchange="refresh()">
+          <div style="flex:1">
+            <div class="title">Market Data / Transactions</div>
+            <div class="sub">Styled by Transaction Type</div>
+          </div>
+        </div>
+        <div class="legend" id="legendTx"></div>
+      </div>
+      <div class="layer">
+        <div class="layer-head">
+          <input type="checkbox" id="layerRegion" checked onchange="refresh()">
+          <div style="flex:1">
+            <div class="title">Regional / Portfolio Coverage</div>
+            <div class="sub">Styled by Region</div>
+          </div>
+        </div>
+        <div class="legend" id="legendRegion"></div>
+      </div>
+    </div>
+
+    <div class="sb-foot">
+      <span>Basemap: <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a></span>
+      <span id="filterInfo"></span>
+    </div>
+  </aside>
+
+  <div id="mapWrap">
+    <div id="map"></div>
+    <button id="toggleSidebar" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Toggle sidebar">☰</button>
+    <div class="adding-banner">Click on the map to place the property pin</div>
+    <div class="fab-stack">
+      <div class="fab-wrap"><span class="fab-label">Add Property</span><button class="fab primary" onclick="toggleAddPin()" title="Add Property">➕</button></div>
+      <div class="fab-wrap"><span class="fab-label">My Location</span><button class="fab" onclick="useMyLocation()" title="My location">📍</button></div>
+      <div class="fab-wrap"><span class="fab-label">Fit All Pins</span><button class="fab" onclick="fitAll()" title="Fit all">🎯</button></div>
+      <div class="fab-wrap"><span class="fab-label" id="voiceMicLabel">Voice Command</span><button class="fab" id="voiceMicBtn" onclick="toggleVoice()" title="Voice command">🎤</button></div>
+      <div class="fab-wrap"><span class="fab-label">Menu</span><button class="fab" id="fabMenuBtn" onclick="openMenuFromFab(event)" title="Menu">⋮</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE STATUS OVERLAY -->
+<div id="voiceStatus" class="voice-status">
+  <div class="vs-mic">🎤</div>
+  <div class="vs-text">
+    <div class="vs-label">Listening — say "help" for commands</div>
+    <div class="vs-heard" id="voiceHeard">…</div>
+  </div>
+  <button onclick="toggleVoice()" title="Stop listening">✕</button>
+</div>
+
+<!-- VOICE HELP MODAL -->
+<div class="overlay" id="voiceHelp" onclick="if(event.target===this)closeVoiceHelp()">
+  <div class="card" onclick="event.stopPropagation()">
+    <div class="card-head">
+      <div class="ttl">🎤 Voice Commands</div>
+      <div class="actions"><button onclick="closeVoiceHelp()">✕</button></div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="voice-help-section">Navigation</div>
+      <ul class="voice-help-list">
+        <li><span>Open the property editor</span><span class="cmd">"add property"</span></li>
+        <li><span>Open the menu panel</span><span class="cmd">"menu"</span></li>
+        <li><span>Close any open dialog</span><span class="cmd">"close"</span></li>
+        <li><span>Save the current property</span><span class="cmd">"save"</span></li>
+        <li><span>Wizard — next step</span><span class="cmd">"next"</span></li>
+        <li><span>Wizard — previous step</span><span class="cmd">"back"</span></li>
+        <li><span>Wizard step 1 — pick type</span><span class="cmd">"residential"</span></li>
+        <li><span>Wizard step 1 — pick type</span><span class="cmd">"commercial"</span></li>
+      </ul>
+      <div class="voice-help-section">Filters</div>
+      <ul class="voice-help-list">
+        <li><span>Show Sale properties only</span><span class="cmd">"show sale"</span></li>
+        <li><span>Show Rental properties only</span><span class="cmd">"show rentals"</span></li>
+        <li><span>Filter by property type</span><span class="cmd">"show residential"</span></li>
+        <li><span>Filter by region</span><span class="cmd">"show Ashanti"</span></li>
+        <li><span>Clear all filters</span><span class="cmd">"clear filters"</span></li>
+      </ul>
+      <div class="voice-help-section">Map</div>
+      <ul class="voice-help-list">
+        <li><span>Zoom to see all properties</span><span class="cmd">"show all"</span></li>
+        <li><span>Center on your GPS location</span><span class="cmd">"my location"</span></li>
+        <li><span>Zoom in</span><span class="cmd">"zoom in"</span></li>
+        <li><span>Zoom out</span><span class="cmd">"zoom out"</span></li>
+      </ul>
+      <div class="voice-help-section">Search & Export</div>
+      <ul class="voice-help-list">
+        <li><span>Search the table</span><span class="cmd">"search for Kanda"</span></li>
+        <li><span>Export KML (for My Maps)</span><span class="cmd">"export kml"</span></li>
+        <li><span>Export CSV (Excel)</span><span class="cmd">"export csv"</span></li>
+        <li><span>Export GeoJSON</span><span class="cmd">"export geojson"</span></li>
+        <li><span>Print the current map</span><span class="cmd">"print"</span></li>
+      </ul>
+      <div class="voice-help-section">Other</div>
+      <ul class="voice-help-list">
+        <li><span>Show this help</span><span class="cmd">"help"</span></li>
+        <li><span>Mute spoken replies</span><span class="cmd">"mute"</span></li>
+        <li><span>Unmute spoken replies</span><span class="cmd">"unmute"</span></li>
+      </ul>
+    </div>
+    <div class="card-foot">
+      <button class="b-grey" onclick="closeVoiceHelp()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSPECTOR -->
+<div class="overlay" id="inspector" onclick="if(event.target===this)closeInspector()">
+  <div class="card" onclick="event.stopPropagation()">
+    <div class="card-head">
+      <div class="ttl" id="inspTitle">Property</div>
+      <div class="actions">
+        <button onclick="editCurrent()" title="Edit">✏️</button>
+        <button onclick="externalCurrent()" title="Open in Maps">↗️</button>
+        <button class="del" onclick="deleteCurrent()" title="Delete">🗑️</button>
+        <button onclick="closeInspector()" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="card-body" id="inspBody"></div>
+    <div class="card-foot">
+      <button class="b-navy" onclick="editCurrent()">Edit Property</button>
+      <button class="b-grey" onclick="closeInspector()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDITOR -->
+<div class="overlay" id="editor" onclick="if(event.target===this)closeEditor()">
+  <div class="card" onclick="event.stopPropagation()">
+    <div class="card-head">
+      <div class="ttl" id="editTitle">Add Property</div>
+      <div class="actions"><button onclick="closeEditor()">✕</button></div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="section-title">Property</div>
+        <div class="field full"><label>Property Name <span class="required-star">*</span></label><input id="eName" placeholder="e.g. Sunset Villa" autocomplete="off" maxlength="120"><div class="err" id="errName">Required (1–120 characters)</div></div>
+        <div class="field"><label>Developer</label><input id="eDev" placeholder="e.g. Gold Fields Estates" autocomplete="off" maxlength="120"></div>
+
+        <div class="section-title">Location (type to search)</div>
+        <div class="field"><label>Region <span class="required-star">*</span></label>
+          <input id="eRegion" placeholder="e.g. Greater Accra" autocomplete="off" oninput="suggestRegion(this)" onfocus="suggestRegion(this)" maxlength="60">
+          <div class="sugg" id="suggRegion"></div>
+          <div class="err" id="errRegion">Required — pick from suggestions or add new</div>
+        </div>
+        <div class="field"><label>City / Town</label>
+          <input id="eCity" placeholder="e.g. Acc" autocomplete="off" oninput="suggestCity(this)" onfocus="suggestCity(this)" maxlength="60">
+          <div class="sugg" id="suggCity"></div>
+        </div>
+        <div class="field"><label>Neighbourhood / Area <span class="required-star">*</span></label>
+          <input id="eArea" placeholder="e.g. Kanda" autocomplete="off" oninput="suggestArea(this)" onfocus="suggestArea(this)" maxlength="80">
+          <div class="sugg" id="suggArea"></div>
+          <div class="err" id="errArea">Required</div>
+        </div>
+        <div class="field"><label>Street Name</label>
+          <input id="eStreet" placeholder="e.g. Kanda Highway" autocomplete="off" oninput="suggestStreet(this)" onfocus="suggestStreet(this)" maxlength="120">
+          <div class="sugg" id="suggStreet"></div>
+        </div>
+        <div class="field"><label>Ghana Post GPS</label>
+          <input id="eGps" placeholder="GA-123-4567" autocomplete="off" maxlength="12" oninput="formatGps(this)">
+          <div class="hint-line" id="gpsHint">Format: AA-###-####</div>
+        </div>
+        <div class="field"><label>Latitude</label>
+          <input id="eLat" type="number" step="0.000001" min="-1.5" max="11.5" placeholder="5.6037">
+          <div class="err" id="errLat">Must be between -1.5 and 11.5</div>
+        </div>
+        <div class="field"><label>Longitude</label>
+          <input id="eLng" type="number" step="0.000001" min="-3.5" max="1.5" placeholder="-0.1870">
+          <div class="err" id="errLng">Must be between -3.5 and 1.5</div>
+        </div>
+
+        <div class="section-title">Property Classification</div>
+        <div class="wiz-step active" id="wizStep1">
+          <div class="wiz-header"><div class="wiz-badge">1</div><div><div class="wiz-title">Select Property Type</div><div class="wiz-sub">Choose one category to continue</div></div></div>
+          <div class="radio-card">
+            <label id="rcRes" onclick="pickType('Residential')"><input type="radio" name="ptype" value="Residential" onchange="pickType('Residential')"><div><div class="rc-title">🏠 RESIDENTIAL</div><div class="rc-desc">Homes, apartments, townhouses</div></div></label>
+            <label id="rcCom" onclick="pickType('Commercial')"><input type="radio" name="ptype" value="Commercial" onchange="pickType('Commercial')"><div><div class="rc-title">🏢 COMMERCIAL</div><div class="rc-desc">Offices, retail, warehouses</div></div></label>
+          </div>
+          <div class="wiz-nav"><button class="b-green" id="wiz1Next" onclick="wizNext(1)" disabled>Next ></button></div>
+        </div>
+
+        <div class="wiz-step" id="wizStep2Res">
+          <div class="wiz-header"><div class="wiz-badge">2</div><div><div class="wiz-title">Residential — Choose Sub-Type</div><div class="wiz-sub">Pick the residential property style</div></div></div>
+          <div class="field"><label>Residential Sub-Type <span class="required-star">*</span></label>
+            <select id="eResSub" onchange="onSubTypePick()"><option value="">— select —</option><option>Townhouse</option><option>House</option><option>Apartment</option><option>Detached</option><option>Semi-Detached</option></select>
+            <div class="err" id="errResSub">Required</div>
+          </div>
+          <div class="wiz-nav"><button class="b-grey" onclick="wizBack(2)">< Back</button><button class="b-green" id="wiz2NextRes" onclick="wizNext(2)" disabled>Next ></button></div>
+        </div>
+
+        <div class="wiz-step" id="wizStep2Com">
+          <div class="wiz-header"><div class="wiz-badge">2</div><div><div class="wiz-title">Commercial — Choose Sub-Type</div><div class="wiz-sub">Pick the commercial property style</div></div></div>
+          <div class="field"><label>Commercial Sub-Type <span class="required-star">*</span></label>
+            <select id="eComSub" onchange="onSubTypePick()"><option value="">— select —</option><option>Office</option><option>Retail</option><option>Warehouse</option><option>Shops</option><option>Mall</option></select>
+            <div class="err" id="errComSub">Required</div>
+          </div>
+          <div class="wiz-nav"><button class="b-grey" onclick="wizBack(2)">< Back</button><button class="b-green" id="wiz2NextCom" onclick="wizNext(2)" disabled>Next ></button></div>
+        </div>
+
+        <div class="wiz-step" id="wizStep3Res">
+          <div class="wiz-header"><div class="wiz-badge">3</div><div><div class="wiz-title">Residential Details</div><div class="wiz-sub" id="resDetailsSub">—</div></div></div>
+          <div class="field"><label>Bedroom</label><input id="eBed" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
+          <div class="field"><label>Bathroom</label><input id="eBath" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
+          <div class="field"><label>Washroom</label><input id="eWash" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
+          <div class="field"><label>Total Floor / Fl.</label><input id="eFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
+          <div class="wiz-nav"><button class="b-grey" onclick="wizBack(3)">< Back</button></div>
+        </div>
+
+        <div class="wiz-step" id="wizStep3Com">
+          <div class="wiz-header"><div class="wiz-badge">3</div><div><div class="wiz-title">Commercial Details</div><div class="wiz-sub" id="comDetailsSub">—</div></div></div>
+          <div class="field"><label>Washroom</label><input id="cWash" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
+          <div class="field"><label>Total Floor</label><input id="cFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
+          <div class="field"><label>Land Size (acre) <span class="required-star">*</span></label><input id="cLand" type="number" min="0.01" max="10000" step="0.01" placeholder="e.g. 0.5"><div class="hint-line" id="cLandHint"></div><div class="err" id="errCLand">Required for commercial (0.01–10,000 acre)</div></div>
+          <div class="wiz-nav"><button class="b-grey" onclick="wizBack(3)">< Back</button></div>
+        </div>
+
+        <div class="section-title">Floor Area</div>
+        <div class="field full"><label>Floor Area (sqm) <span class="required-star">*</span></label><input id="eFloorArea" type="number" min="1" max="100000" step="0.01" placeholder="e.g. 250"><div class="hint-line" id="floorAreaHint"></div><div class="err" id="errFloorArea">Required (1–100,000 sqm)</div></div>
+        <div class="field full" id="resLandWrapper" style="display:none"><label>Land Size (acre) <span class="required-star">*</span></label><input id="rLand" type="number" min="0.01" max="10000" step="0.01" placeholder="e.g. 0.5"><div class="hint-line" id="rLandHint"></div><div class="err" id="errRLand">Required for residential (0.01–10,000 acre)</div></div>
+
+        <div class="section-title">Transaction</div>
+        <div class="field"><label>Transaction Type</label><select id="eTxType" onchange="onTxTypeChange()"><option>Sale</option><option>Rental</option></select></div>
+        <div class="field"><label>Date of Transaction</label><input id="eTxDate" type="date" min="1990-01-01" max="2099-12-31"></div>
+        <div class="field"><label>Unexpired Term</label><div class="unit-row"><input id="eTerm" type="number" min="0" max="999" step="1" placeholder="e.g. 45"><select id="eTermUnit"><option value="years" selected>years</option><option value="months">months</option></select></div></div>
+        <div class="field"><label>Interest</label><select id="eInterest"><option value="">— select —</option><option>Freehold</option><option>Leasehold</option><option>Sub-Lease</option><option>Tenancy</option></select></div>
+        <div class="field"><label>Title Status</label><select id="eTitleStatus"><option value="">— select —</option><option>Registered</option><option>Unregistered</option><option>In Progress</option><option>Disputed</option></select></div>
+        <div class="field"><label>Arms Length Transaction</label><select id="eArms"><option value="">—</option><option>Yes</option><option>No</option></select></div>
+
+        <div class="section-title">Pricing</div>
+        <div class="full"><div class="fx-banner"><span>💱 FX: <span class="rate" id="fxRate">loading…</span></span><button type="button" class="refresh" onclick="fetchFxRate(true)">Refresh</button></div></div>
+        <div class="field"><label>Amount (GHS) <span class="required-star" id="amountStar" style="display:none">*</span></label><input id="eAmount" type="number" min="0" max="100000000000" step="0.01" placeholder="e.g. 152000" oninput="onAmountInput('ghs')"><div class="err" id="errAmount">Required for Sale transactions</div></div>
+        <div class="field"><label>Amount (USD)</label><input id="eAmountUsd" type="number" min="0" max="100000000000" step="0.01" placeholder="e.g. 12000" oninput="onAmountInput('usd')"></div>
+
+        <div class="section-title">Metadata</div>
+        <div class="field full"><label>Brief Description</label><textarea id="eDesc" rows="2" maxlength="1000" placeholder="Max 1000 characters"></textarea></div>
+        <div class="field"><label>Source of Data</label><select id="eSource"><option value="">— select —</option><option>Lands Commission</option><option>Valuation Firm</option><option>Valuer</option><option>Real Estate Broker</option><option>Listing Portal</option></select></div>
+        <div class="field"><label>Data Type</label><select id="eDataType"><option value="">— select —</option><option>Actual Transaction</option><option>Asking Price</option></select></div>
+      </div>
+    </div>
+    <div class="card-foot">
+      <button class="b-green" onclick="saveEditor()">💾 Save Property</button>
+      <button class="b-grey" onclick="closeEditor()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const LS_KEY = 'gh_market_v1';
+const LS_LOCS = 'gh_locs_v1';
+const LS_FX = 'gh_fx_v1';
+const LS_VOICE = 'gh_voice_v1';
+const REGIONS = ["Greater Accra","Ashanti","Western","Central","Eastern","Volta","Northern","Upper East","Upper West","Bono","Bono East","Ahafo","Western North","Oti","Savannah","North East"];
+const TX_COLORS = { Sale:'#0f9d8f', Rental:'#1a4d8f' };
+const REGION_PALETTE = ['#e8710a','#7b1fa2','#0288d1','#388e3c','#c2185b','#f9a825','#5d4037','#455a64','#00796b','#8e24aa','#d32f2f','#1976d2','#689f38','#f57c00','#303f9f','#afb42b'];
+const ACRE_TO_SQM = 4046.86;
+const FX_API = 'https://fx-api.fluentax.com/v1/Banks/GHCB/DailyRates/Latest?currencies=USD&currencies=EUR&currencies=GBP';
+const FX_DEFAULT = { USD: 0.065, EUR: 0.060, GBP: 0.051, fetchedAt: null, source: 'default' };
+let fxRates = JSON.parse(localStorage.getItem(LS_FX) || 'null') || {...FX_DEFAULT};
+let suppressAmountSync = false;
+
+const GH_LOCS = {
+  "Greater Accra": {
+    "Accra": {
+      "Kanda":{"Kanda Highway":[5.587,-0.178],"Kanda Estate Road":[5.585,-0.176]},
+      "Osu":{"Oxford Street":[5.557,-0.182],"Ring Road East":[5.560,-0.175]},
+      "East Legon":{"Lagos Avenue":[5.633,-0.158],"Boundary Road":[5.635,-0.155]},
+      "West Legon":{"Westland Boulevard":[5.635,-0.190]},
+      "Madina":{"Madina Market Road":[5.683,-0.166]},
+      "Spintex":{"Spintex Road":[5.620,-0.120]},
+      "Cantonments":{"Cantonments Road":[5.575,-0.185]},
+      "Airport Residential Area":{"Airport Road":[5.600,-0.180]},
+      "Dansoman":{"Dansoman Road":[5.545,-0.262]},
+      "Achimota":{"Mile 7 Road":[5.620,-0.230]},
+      "Legon":{"University Avenue":[5.650,-0.187]},
+      "Adabraka":{"Ring Road":[5.560,-0.205]},
+      "Haatso":{"Haatso Road":[5.650,-0.215]},
+      "Dome":{"Dome Road":[5.665,-0.235]}
+    },
+    "Achimota":{"Achimota Central":{"Mile 7 Road":[5.620,-0.230]}},
+    "Amasaman":{"Amasaman Central":{"Amasaman Main Road":[5.700,-0.300]}},
+    "Kasoa":{"Kasoa Central":{"Kasoa Main Road":[5.535,-0.420]}},
+    "Tema":{"Tema Central":{"Tema Harbour Road":[5.666,-0.016]}}
+  },
+  "Ashanti": {
+    "Kumasi": {
+      "Adum":{"Adum Main Street":[6.688,-1.624],"Prempeh II Street":[6.690,-1.622]},
+      "Asokwa":{"Asokwa Road":[6.670,-1.610]},
+      "KNUST Area":{"University Road":[6.674,-1.571]},
+      "Ejisu":{"Ejisu Main Road":[6.730,-1.360]},
+      "Santasi":{"Santasi Road":[6.660,-1.640]},
+      "Kwadaso":{"Kwadaso Road":[6.690,-1.660]},
+      "Tafo":{"Tafo Road":[6.720,-1.610]},
+      "Suame":{"Suame Road":[6.710,-1.640]}
+    },
+    "Kumawu":{"Kumawu Central":{"Kumawu Road":[6.950,-1.450]}},
+    "Obuasi":{"Obuasi Central":{"Obuasi Main Road":[6.200,-1.680]}}
+  },
+  "Western": {"Takoradi":{"Market Circle":{"Market Circle Road":[4.895,-1.760]},"Anaji":{"Anaji Road":[4.920,-1.780]}},"Sekondi":{"Sekondi Central":{"Sekondi Road":[4.930,-1.700]}}},
+  "Central": {"Cape Coast":{"Cape Coast Central":{"Castle Road":[5.105,-1.245]}},"Winneba":{"Winneba Central":{"Winneba Road":[5.350,-0.630]}}},
+  "Eastern": {"Koforidua":{"Koforidua Central":{"Koforidua Road":[6.095,-0.260]}},"Nsawam":{"Nsawam Central":{"Nsawam Road":[5.800,-0.350]}}},
+  "Volta": {"Ho":{"Ho Central":{"Ho Road":[6.600,0.470]}}},
+  "Northern": {"Tamale":{"Tamale Central":{"Tamale Road":[9.400,-0.840]}}},
+  "Upper East": {"Bolgatanga":{"Bolgatanga Central":{"Bolgatanga Road":[10.790,-0.850]}}},
+  "Upper West": {"Wa":{"Wa Central":{"Wa Road":[10.060,-2.500]}}},
+  "Bono": {"Sunyani":{"Sunyani Central":{"Sunyani Road":[7.340,-2.330]}}},
+  "Bono East": {"Techiman":{"Techiman Central":{"Techiman Road":[7.590,-1.940]}}},
+  "Ahafo": {"Goaso":{"Goaso Central":{"Goaso Road":[6.800,-2.520]}}},
+  "Western North": {"Sefwi Wiawso":{"Sefwi Wiawso Central":{"Sefwi Road":[6.200,-2.490]}}},
+  "Oti": {"Dambai":{"Dambai Central":{"Dambai Road":[8.070,0.180]}}},
+  "Savannah": {"Damongo":{"Damongo Central":{"Damongo Road":[9.080,-1.820]}}},
+  "North East": {"Nalerigu":{"Nalerigu Central":{"Nalerigu Road":[10.530,-0.370]}}}
+};
+
+let props = [];
+let map, markerLayer;
+let filters = { tx:null, region:null, type:null };
+let addingMode = false;
+let currentId = null;
+let pendingPin = null;
+let currentType = '';
+let currentStep = 1;
+
+/* ---- MENU ---- */
+function toggleMenu(e){ if(e) e.stopPropagation(); document.getElementById('menuPanel').classList.toggle('open'); }
+function closeMenu(){ document.getElementById('menuPanel').classList.remove('open'); }
+function openMenuFromFab(e){
+  if(e) e.stopPropagation();
+  const sb = document.getElementById('sidebar');
+  if(sb.classList.contains('collapsed')) sb.classList.remove('collapsed');
+  setTimeout(()=>document.getElementById('menuPanel').classList.add('open'), 260);
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#menuPanel') && !e.target.closest('#menuBtn') && !e.target.closest('#fabMenuBtn')) closeMenu();
+  if(!e.target.closest('.field')) document.querySelectorAll('.sugg').forEach(s=>s.classList.remove('show'));
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMenu(); });
+
+/* ---- STORAGE ---- */
+function load(){
+  try{ props = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }catch(e){ props = []; }
+  if(!props.length) seed();
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(props)); }
+function seed(){
+  const now = new Date().toISOString();
+  props = [
+    {id:'seed_1',name:'Undeveloped Land in Ashalaja',developer:'Private Owner',type:'Residential',resSub:'',comSub:'',region:'Greater Accra',city:'Accra',area:'Ashalaja',street:'Ashalaja Road',gps:'',lat:5.6576954,lng:-0.3644445,bed:null,bath:null,wash:null,floors:null,floorArea:null,land:1.02,landSqm:4127.78,txType:'Sale',txDate:'2025-11-15',term:null,termUnit:'years',interest:'Freehold',titleStatus:'Unregistered',arms:'Yes',amount:152000,amountUsd:9880,desc:'Undeveloped land for residential development.',source:'Lands Commission',dataType:'Actual Transaction',createdAt:now,updatedAt:now},
+    {id:'seed_2',name:'Sunset Villa',developer:'Gold Fields Estates Ltd',type:'Residential',resSub:'Detached',comSub:'',region:'Greater Accra',city:'Accra',area:'Kanda',street:'Kanda Highway',gps:'GA-123-4567',lat:5.587,lng:-0.178,bed:4,bath:3,wash:2,floors:2,floorArea:250,land:0.5,landSqm:2023.43,txType:'Rental',txDate:'2025-10-02',term:45,termUnit:'years',interest:'Leasehold',titleStatus:'Registered',arms:'Yes',amount:8500,amountUsd:552.5,desc:'4-bedroom detached house in Kanda.',source:'Real Estate Broker',dataType:'Asking Price',createdAt:now,updatedAt:now},
+    {id:'seed_3',name:'Adum Office Complex',developer:'Ashanti Realty',type:'Commercial',resSub:'',comSub:'Office',region:'Ashanti',city:'Kumasi',area:'Adum',street:'Prempeh II Street',gps:'AK-456-7890',lat:6.688,lng:-1.624,bed:null,bath:null,wash:3,floors:3,floorArea:800,land:0.8,landSqm:3237.49,txType:'Sale',txDate:'2025-09-20',term:null,termUnit:'years',interest:'Freehold',titleStatus:'Registered',arms:'No',amount:2400000,amountUsd:156000,desc:'Commercial office complex in Adum.',source:'Valuation Firm',dataType:'Actual Transaction',createdAt:now,updatedAt:now}
+  ];
+  save();
+}
+
+/* ---- FX ---- */
+async function fetchFxRate(force){
+  const rateEl = document.getElementById('fxRate');
+  if(rateEl) rateEl.textContent = 'loading…';
+  try{
+    const res = await fetch(FX_API, { headers:{ 'Accept':'application/json' } });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    const tryFind = (obj) => {
+      if(!obj) return null;
+      if(typeof obj.USD === 'number') return obj.USD;
+      if(Array.isArray(obj)) {
+        const usd = obj.find(o => (o.currency||o.Currency||'').toUpperCase()==='USD');
+        if(usd) return usd.rate ?? usd.Rate ?? usd.buy ?? usd.Buy;
+      }
+      return null;
+    };
+    let candidate = tryFind(data?.data?.rates) ?? tryFind(data?.rates) ?? tryFind(data?.data) ?? tryFind(data?.Rates) ?? tryFind(data);
+    if(candidate == null) throw new Error('Could not parse USD rate');
+    const ghsToUsd = candidate > 1 ? (1 / candidate) : candidate;
+    fxRates = { ...fxRates, USD: ghsToUsd, fetchedAt: new Date().toISOString(), source:'live' };
+    localStorage.setItem(LS_FX, JSON.stringify(fxRates));
+    updateFxBanner();
+    if(force) toast('FX rate updated');
+  }catch(e){
+    console.warn('FX fetch failed', e);
+    if(rateEl) rateEl.textContent = `${fxRates.USD.toFixed(5)} USD/GHS (offline)`;
+    if(force) toast('FX fetch failed — using cached rate');
+  }
+}
+function updateFxBanner(){
+  const el = document.getElementById('fxRate');
+  if(!el) return;
+  const rate = fxRates.USD;
+  const src = fxRates.source==='live' ? 'live' : 'cached';
+  el.textContent = `1 GHS = ${rate.toFixed(5)} USD (${src})`;
+}
+function onAmountInput(which){
+  if(suppressAmountSync) return;
+  const rate = fxRates.USD;
+  suppressAmountSync = true;
+  if(which==='ghs'){
+    const ghs = parseFloat(document.getElementById('eAmount').value);
+    document.getElementById('eAmountUsd').value = (!isNaN(ghs)&&ghs>0) ? (ghs*rate).toFixed(2) : '';
+  } else {
+    const usd = parseFloat(document.getElementById('eAmountUsd').value);
+    document.getElementById('eAmount').value = (!isNaN(usd)&&usd>0) ? (usd/rate).toFixed(2) : '';
+  }
+  suppressAmountSync = false;
+}
+
+/* ---- VOICE COMMANDS ---- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let listening = false;
+let voiceOutputEnabled = (localStorage.getItem(LS_VOICE) || 'on') === 'on';
+let lastSpokenText = '';
+let lastSpokeTime = 0;
+
+function initVoice(){
+  if(!SR){
+    const btn = document.getElementById('voiceMicBtn');
+    if(btn){ btn.disabled = true; btn.title = 'Voice not supported in this browser'; }
+    document.getElementById('voiceMicLabel').textContent = 'Voice not supported';
+    return;
+  }
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-GB';
+  recognition.onstart = () => { listening = true; updateMicUI(); };
+  recognition.onend = () => {
+    if(listening){ try{ recognition.start(); }catch(e){} }
+    else updateMicUI();
+  };
+  recognition.onerror = (e) => {
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      listening = false;
+      updateMicUI();
+      toast('Microphone access denied');
+    } else if(e.error === 'no-speech'){
+      // silent — will restart via onend
+    } else {
+      console.warn('Voice error:', e.error);
+    }
+  };
+  recognition.onresult = (e) => {
+    let finalText = '', interim = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) finalText += t;
+      else interim += t;
+    }
+    const heardEl = document.getElementById('voiceHeard');
+    if(heardEl) heardEl.textContent = (finalText || interim).trim() || '…';
+    if(finalText.trim()){
+      if(Date.now() - lastSpokeTime < 1500) return;
+      const norm = finalText.trim().toLowerCase().replace(/[.,!?]/g,'');
+      if(!norm) return;
+      if(lastSpokenText && (norm.includes(lastSpokenText) || lastSpokenText.includes(norm))) return;
+      processVoiceCommand(norm);
+    }
+  };
+}
+function updateMicUI(){
+  const btn = document.getElementById('voiceMicBtn');
+  const status = document.getElementById('voiceStatus');
+  const label = document.getElementById('voiceMicLabel');
+  if(!btn) return;
+  btn.classList.toggle('voice-active', listening);
+  if(status) status.classList.toggle('active', listening);
+  if(label) label.textContent = listening ? 'Listening… (tap to stop)' : 'Voice Command';
+  if(!listening && document.getElementById('voiceHeard')) document.getElementById('voiceHeard').textContent = '…';
+}
+function toggleVoice(){
+  if(!SR){ toast('Voice not supported in this browser'); return; }
+  if(listening){
+    listening = false;
+    try{ recognition.stop(); }catch(e){}
+    updateMicUI();
+    speak('Voice off');
+    return;
+  }
+  listening = true;
+  try{ recognition.start(); }
+  catch(e){ console.warn(e); }
+  updateMicUI();
+  speak('Listening');
+}
+function speak(text){
+  if(!voiceOutputEnabled || !window.speechSynthesis) return;
+  lastSpokenText = String(text).toLowerCase();
+  lastSpokeTime = Date.now();
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = 1.05;
+  u.volume = 0.9;
+  u.onend = () => { lastSpokeTime = Date.now(); };
+  window.speechSynthesis.speak(u);
+}
+function processVoiceCommand(t){
+  const editorOpen = document.getElementById('editor').classList.contains('open');
+  const inspectorOpen = document.getElementById('inspector').classList.contains('open');
+  const menuOpen = document.getElementById('menuPanel').classList.contains('open');
+
+  // Help
+  if(/(^|\s)(help|commands|what can i say)($|\s)/.test(t)){
+    speak('Here are the commands'); showVoiceHelp(); return;
+  }
+  // Mute / unmute
+  if(/(^|\s)mute$/.test(t) || /stop talking/.test(t)){
+    voiceOutputEnabled = false; localStorage.setItem(LS_VOICE,'off'); toast('Voice replies muted'); return;
+  }
+  if(/(^|\s)unmute$/.test(t) || /start talking/.test(t)){
+    voiceOutputEnabled = true; localStorage.setItem(LS_VOICE,'on'); speak('Voice replies on'); toast('Voice replies on'); return;
+  }
+  // Close
+  if(/(^|\s)(close|cancel|dismiss|exit|stop)($|\s)/.test(t)){
+    if(editorOpen){ closeEditor(); speak('Closed editor'); return; }
+    if(inspectorOpen){ closeInspector(); speak('Closed'); return; }
+    if(menuOpen){ closeMenu(); speak('Menu closed'); return; }
+    speak('Nothing to close'); return;
+  }
+  // Save
+  if(/^save/.test(t) && editorOpen){ saveEditor(); speak('Saving'); return; }
+  // Wizard nav
+  if(editorOpen){
+    if(/^(next|next step|continue|proceed)/.test(t)){ wizNext(currentStep); return; }
+    if(/^(back|previous|go back|back step)/.test(t)){ wizBack(currentStep); return; }
+    if(currentStep === 1){
+      if(/\bresidential\b/.test(t)){ pickType('Residential'); speak('Residential'); return; }
+      if(/\bcommercial\b/.test(t)){ pickType('Commercial'); speak('Commercial'); return; }
+    }
+  }
+  // Add property
+  if(/\b(add|new|create)\s+(a\s+)?property\b/.test(t)){
+    openEdit(null); speak('Property editor opened'); return;
+  }
+  // Fit all
+  if(/\b(show|fit)\s+(all|everything)\b/.test(t) || /zoom to fit/.test(t)){
+    fitAll(); speak('Showing all properties'); return;
+  }
+  // My location
+  if(/\b(my location|where am i|locate me|find me)\b/.test(t)){
+    useMyLocation(); speak('Finding your location'); return;
+  }
+  // Menu
+  if(/^menu$/.test(t) || /\bopen menu\b/.test(t)){
+    document.getElementById('menuPanel').classList.add('open'); speak('Menu opened'); return;
+  }
+  // Search
+  const searchMatch = t.match(/^(?:search|find|look for|search for)\s+(.+)/);
+  if(searchMatch){
+    document.getElementById('searchBox').value = searchMatch[1];
+    refresh();
+    speak('Searching for ' + searchMatch[1]);
+    return;
+  }
+  // Exports
+  if(/export\s+(kml|my maps)/.test(t)){ exportKML(); speak('Exporting KML'); return; }
+  if(/export\s+(csv|excel)/.test(t)){ exportCSV(); speak('Exporting CSV'); return; }
+  if(/export\s+(geojson|geo json|json)/.test(t)){ exportGeoJSON(); speak('Exporting GeoJSON'); return; }
+  if(/export\s+(kmz)/.test(t)){ exportKMZ(); speak('Exporting KMZ'); return; }
+  if(/(^|\s)print($|\s)/.test(t)){ printMap(); return; }
+  // Filters
+  if(/\b(show|filter)\s+(sale|sales)\b/.test(t) || /\bonly sales\b/.test(t)){
+    filters.tx = filters.tx==='Sale'?null:'Sale'; refresh(); speak('Showing sale properties'); return;
+  }
+  if(/\b(show|filter)\s+(rental|rentals|rent)\b/.test(t) || /\bonly rentals\b/.test(t)){
+    filters.tx = filters.tx==='Rental'?null:'Rental'; refresh(); speak('Showing rental properties'); return;
+  }
+  if(/\bshow residential\b/.test(t)){ filters.type = filters.type==='Residential'?null:'Residential'; refresh(); speak('Showing residential'); return; }
+  if(/\bshow commercial\b/.test(t)){ filters.type = filters.type==='Commercial'?null:'Commercial'; refresh(); speak('Showing commercial'); return; }
+  // Regions
+  for(const r of REGIONS){
+    if(t.includes(r.toLowerCase())){
+      filters.region = filters.region===r?null:r; refresh();
+      speak(`Showing ${r}`); return;
+    }
+  }
+  // Clear filters
+  if(/(clear|reset)\s+filter/.test(t)){
+    filters = { tx:null, region:null, type:null };
+    document.getElementById('searchBox').value = '';
+    refresh(); speak('Filters cleared'); return;
+  }
+  // Zoom
+  if(/(^|\s)zoom in$/.test(t)){ map.zoomIn(); return; }
+  if(/(^|\s)zoom out$/.test(t)){ map.zoomOut(); return; }
+
+  // Not understood
+  speak('Sorry, I did not understand');
+  const heardEl = document.getElementById('voiceHeard');
+  if(heardEl) heardEl.textContent = 'Not understood: "' + t + '" — say "help"';
+}
+function showVoiceHelp(){ document.getElementById('voiceHelp').classList.add('open'); }
+function closeVoiceHelp(){ document.getElementById('voiceHelp').classList.remove('open'); }
+
+/* ---- MAP ---- */
+function initMap(){
+  map = L.map('map').setView([5.6037,-0.1870], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(map);
+  markerLayer = L.layerGroup().addTo(map);
+  map.on('click', e=>{
+    if(!addingMode) return;
+    pendingPin = e.latlng;
+    toggleAddPin(false);
+    openEdit(null, pendingPin);
+  });
+}
+function toggleAddPin(force){
+  addingMode = (typeof force === 'boolean') ? force : !addingMode;
+  document.body.classList.toggle('adding-mode', addingMode);
+  if(addingMode) toast('Click on the map to place the pin');
+}
+function markerColor(p){
+  if(document.getElementById('layerRegion').checked){
+    const idx = REGIONS.indexOf(p.region);
+    return REGION_PALETTE[idx>=0?idx%REGION_PALETTE.length:REGION_PALETTE.length-1];
+  }
+  if(document.getElementById('layerTx').checked) return TX_COLORS[p.txType]||'#666';
+  return '#666';
+}
+function pinIcon(color){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.8 13 21 13 21s13-11.2 13-21C26 5.8 20.2 0 13 0z" fill="${color}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="13" r="4.5" fill="#fff"/></svg>`;
+  return L.divIcon({html:svg,className:'custom-pin',iconSize:[26,34],iconAnchor:[13,34],popupAnchor:[0,-34]});
+}
+function fitAll(){
+  const pts = props.filter(p=>p.lat!=null && p.lng!=null).map(p=>[p.lat,p.lng]);
+  if(!pts.length) return toast('No mapped properties');
+  map.fitBounds(L.latLngBounds(pts).pad(0.2));
+}
+function useMyLocation(){
+  if(!navigator.geolocation) return toast('GPS not supported');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+    toast('Centered on your location');
+  }, ()=>toast('Could not get location'));
+}
+
+/* ---- FILTERS ---- */
+function getVisible(){
+  const q = document.getElementById('searchBox').value.toLowerCase().trim();
+  return props.filter(p=>{
+    if(filters.tx && p.txType!==filters.tx) return false;
+    if(filters.region && p.region!==filters.region) return false;
+    if(filters.type && p.type!==filters.type) return false;
+    if(q){
+      const hay=[p.name,p.developer,p.area,p.city,p.street,p.gps,p.region,p.desc,p.source,p.dataType].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function refresh(){
+  const visible = getVisible();
+  markerLayer.clearLayers();
+  visible.forEach(p=>{
+    if(p.lat==null||p.lng==null) return;
+    const m = L.marker([p.lat,p.lng],{icon:pinIcon(markerColor(p))});
+    m.on('click',()=>openInspector(p.id));
+    m.bindTooltip(p.name,{direction:'top',offset:[0,-30]});
+    markerLayer.addLayer(m);
+  });
+  renderLegends();
+  renderStats(visible);
+}
+function renderLegends(){
+  const txCounts={Sale:0,Rental:0};
+  props.forEach(p=>{ if(txCounts[p.txType]!=null) txCounts[p.txType]++; });
+  document.getElementById('legendTx').innerHTML = Object.keys(TX_COLORS).map(tx=>{
+    const dim = filters.tx && filters.tx!==tx;
+    return `<div class="legend-item ${dim?'dim':''}" onclick="toggleTx('${tx}')"><span class="pin" style="background:${TX_COLORS[tx]}"></span><span class="label">${tx}</span><span class="count">${txCounts[tx]}</span>${filters.tx===tx?'<span class="clear">clear</span>':''}</div>`;
+  }).join('');
+  const rc={}; props.forEach(p=>{ if(p.region) rc[p.region]=(rc[p.region]||0)+1; });
+  const items = REGIONS.filter(r=>rc[r]).map(r=>{
+    const color = REGION_PALETTE[REGIONS.indexOf(r)%REGION_PALETTE.length];
+    const dim = filters.region && filters.region!==r;
+    return `<div class="legend-item ${dim?'dim':''}" onclick="toggleRegion('${r}')"><span class="pin" style="background:${color}"></span><span class="label">${r}</span><span class="count">${rc[r]}</span>${filters.region===r?'<span class="clear">clear</span>':''}</div>`;
+  });
+  document.getElementById('legendRegion').innerHTML = items.join('')||'<div style="font-size:11.5px;color:var(--muted);padding:4px 6px">No regions yet</div>';
+}
+function renderStats(visible){
+  document.getElementById('stats').textContent = `${props.length} properties · ${visible.length} shown`;
+  const parts=[];
+  if(filters.tx) parts.push(`Type: ${filters.tx}`);
+  if(filters.region) parts.push(`Region: ${filters.region}`);
+  if(filters.type) parts.push(`Category: ${filters.type}`);
+  document.getElementById('filterInfo').textContent = parts.join(' · ');
+}
+function toggleTx(tx){ filters.tx = filters.tx===tx?null:tx; refresh(); }
+function toggleRegion(r){ filters.region = filters.region===r?null:r; refresh(); }
+
+/* ---- INSPECTOR ---- */
+function fmtLand(p){
+  if(p.land==null) return null;
+  return `${p.land} acre (${p.landSqm? Number(p.landSqm).toFixed(2)+' sqm' : ''})`.trim();
+}
+function fmtFloorArea(p){ return p.floorArea!=null ? `${p.floorArea} sqm` : null; }
+function fmtTerm(p){ return p.term!=null ? `${p.term} ${p.termUnit||'years'}` : null; }
+function openInspector(id){
+  const p = props.find(x=>x.id===id); if(!p) return;
+  currentId=id;
+  document.getElementById('inspTitle').textContent = p.name||'Property';
+  const sub = p.type==='Residential' ? p.resSub : p.comSub;
+  const rows=[
+    ['Property Name',p.name],['Developer',p.developer],['Property Type',p.type],['Sub-Type',sub],
+    ['Property Region',p.region],['City / Town',p.city],['Neighbourhood',p.area],
+    ['Street Name',p.street],['Ghana Post GPS',p.gps],
+    ['Longitude',p.lng!=null?p.lng.toFixed(7):null],['Latitude',p.lat!=null?p.lat.toFixed(7):null],
+  ];
+  if(p.type==='Residential') rows.push(['Bedrooms',p.bed],['Bathrooms',p.bath],['Washrooms',p.wash],['Total Floors',p.floors]);
+  else if(p.type==='Commercial') rows.push(['Washrooms',p.wash],['Total Floors',p.floors]);
+  rows.push(['Floor Area',fmtFloorArea(p)],['Land Size',fmtLand(p)]);
+  rows.push(['Transaction Type',p.txType],['Unexpired Term',fmtTerm(p)],['Interest',p.interest],
+    ['Title Status',p.titleStatus],['Date of Transaction',p.txDate],['Arms Length Transaction',p.arms],
+    ['Amount (GHS)',p.amount!=null?Number(p.amount).toLocaleString():null],
+    ['Amount (USD)',p.amountUsd!=null?Number(p.amountUsd).toLocaleString():null],
+    ['Brief Property Description',p.desc],['Source of Data',p.source],['Data Type',p.dataType]);
+  let html='<table class="kv">';
+  rows.forEach(([k,v])=>{
+    const has = v!=null && String(v).trim()!=='';
+    html+=`<tr><td class="k">${k}</td><td class="v">${has?escapeHtml(v):'<span class="no-val">No value</span>'}</td></tr>`;
+  });
+  html+='</table>';
+  if(p.lat!=null && p.lng!=null){
+    html+=`<div class="loc-bar"><div>📍 near ${escapeHtml(p.area||'unknown')}, ${escapeHtml(p.region||'')}</div><div class="coords">${p.lat.toFixed(6)}, ${p.lng.toFixed(6)} <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank">Open in Google Maps ↗</a></div></div>`;
+  }
+  document.getElementById('inspBody').innerHTML = html;
+  document.getElementById('inspector').classList.add('open');
+}
+function closeInspector(){ document.getElementById('inspector').classList.remove('open'); currentId=null; }
+function editCurrent(){ const p=props.find(x=>x.id===currentId); if(p){closeInspector(); openEdit(p);} }
+function externalCurrent(){ const p=props.find(x=>x.id===currentId); if(p&&p.lat!=null) window.open(`https://www.google.com/maps?q=${p.lat},${p.lng}`,'_blank'); }
+function deleteCurrent(){
+  if(!currentId||!confirm('Delete this property?')) return;
+  props=props.filter(p=>p.id!==currentId); save(); closeInspector(); refresh(); toast('Deleted');
+}
+
+/* ---- AUTOCOMPLETE ---- */
+const PREFIX_LOOKUP = {
+  'acc':['Accra','Achimota'],'kum':['Kumasi','Kumawu'],'leg':['Legon','East Legon','West Legon'],
+  'kan':['Kanda'],'osu':['Osu'],'mad':['Madina'],'spin':['Spintex'],'tem':['Tema'],
+  'ash':['Ashanti','Ashalaja','Asokwa'],'tak':['Takoradi','Tarkwa'],'cap':['Cape Coast'],'kof':['Koforidua']
+};
+function getLocs(){
+  try{ const s = localStorage.getItem(LS_LOCS); if(s) return mergeLocs(JSON.parse(s)); }catch(e){}
+  localStorage.setItem(LS_LOCS, JSON.stringify({}));
+  return JSON.parse(JSON.stringify(GH_LOCS));
+}
+function mergeLocs(user){
+  const base = JSON.parse(JSON.stringify(GH_LOCS));
+  for(const r in user){ base[r]=base[r]||{}; for(const c in user[r]){ base[r][c]=base[r][c]||{}; for(const a in user[r][c]){ base[r][c][a]=Object.assign({},base[r][c][a]||{},user[r][c][a]); } } }
+  return base;
+}
+function addUserLoc(region, city, area, street, lat, lng){
+  const u = JSON.parse(localStorage.getItem(LS_LOCS)||'{}');
+  u[region]=u[region]||{}; u[region][city]=u[region][city]||{}; u[region][city][area]=u[region][city][area]||{};
+  if(street) u[region][city][area][street]=[lat??null,lng??null];
+  localStorage.setItem(LS_LOCS, JSON.stringify(u));
+}
+function showSugg(boxId, items, onPick, addLabel){
+  const box = document.getElementById(boxId);
+  box.innerHTML='';
+  if(!items.length && !addLabel){ box.classList.remove('show'); return; }
+  items.slice(0,15).forEach(it=>{
+    const d=document.createElement('div'); d.textContent=it;
+    d.onclick=()=>{ onPick(it); box.classList.remove('show'); };
+    box.appendChild(d);
+  });
+  if(addLabel){
+    const d=document.createElement('div'); d.className='add-new'; d.textContent=addLabel;
+    d.onclick=()=>{ const v=prompt('Enter new name:'); if(v&&v.trim()){ onPick(v.trim(),true); box.classList.remove('show'); } };
+    box.appendChild(d);
+  }
+  box.classList.add('show');
+}
+function fuzzyMatch(list, q){
+  if(!q) return list.slice(0,15);
+  const ql = q.toLowerCase();
+  const prefixHits = new Set();
+  for(const k in PREFIX_LOOKUP){ if(k.startsWith(ql)) PREFIX_LOOKUP[k].forEach(v=>prefixHits.add(v)); }
+  const scored = list.map(item=>{
+    const il = item.toLowerCase();
+    let score = 0;
+    if(il === ql) score = 100;
+    else if(il.startsWith(ql)) score = 80;
+    else if(il.includes(ql)) score = 50;
+    if(prefixHits.has(item)) score += 30;
+    return {item, score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  return scored.map(x=>x.item);
+}
+function suggestRegion(input){
+  const q = input.value.trim();
+  showSugg('suggRegion', fuzzyMatch(REGIONS, q), v=>{ input.value=v; onRegionPicked(v); });
+}
+function onRegionPicked(r){
+  const cur = document.getElementById('eRegion').value;
+  if(cur !== r){ document.getElementById('eCity').value=''; document.getElementById('eArea').value=''; document.getElementById('eStreet').value=''; }
+}
+function suggestCity(input){
+  const q = input.value.trim();
+  const region = document.getElementById('eRegion').value.trim();
+  let cities = [];
+  if(region && GH_LOCS[region]) cities = Object.keys(GH_LOCS[region]);
+  else cities = Object.values(GH_LOCS).flatMap(r=>Object.keys(r));
+  showSugg('suggCity', fuzzyMatch([...new Set(cities)], q), (v,isNew)=>{
+    input.value = v;
+    if(isNew && region){ addUserLoc(region, v, '_new_', '', null, null); }
+    onCityPicked(v);
+  }, q.length>=1?'+ Add New Town':'');
+}
+function onCityPicked(c){
+  const cur=document.getElementById('eCity').value;
+  if(cur!==c){ document.getElementById('eArea').value=''; document.getElementById('eStreet').value=''; }
+}
+function suggestArea(input){
+  const q = input.value.trim();
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  let areas = [];
+  if(region && city && GH_LOCS[region]?.[city]) areas = Object.keys(GH_LOCS[region][city]);
+  else if(region && GH_LOCS[region]) areas = Object.values(GH_LOCS[region]).flatMap(c=>Object.keys(c));
+  showSugg('suggArea', fuzzyMatch(areas, q), (v,isNew)=>{
+    input.value = v;
+    if(isNew && region && city){ addUserLoc(region, city, v, '', null, null); }
+    onAreaPicked(v);
+  }, q.length>=1?'+ Add New Area':'');
+}
+function onAreaPicked(a){
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  const cur = document.getElementById('eArea').value;
+  if(cur!==a) document.getElementById('eStreet').value='';
+  if(region && city && GH_LOCS[region]?.[city]?.[a]){
+    const first = Object.values(GH_LOCS[region][city][a]).find(v=>v&&v[0]!=null);
+    if(first){ document.getElementById('eLat').value = first[0].toFixed(6); document.getElementById('eLng').value = first[1].toFixed(6); }
+  }
+}
+function suggestStreet(input){
+  const q = input.value.trim();
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  const area = document.getElementById('eArea').value.trim();
+  let streets = [];
+  if(region && city && area && GH_LOCS[region]?.[city]?.[area]) streets = Object.keys(GH_LOCS[region][city][area]).filter(s=>s!=='_new_');
+  showSugg('suggStreet', fuzzyMatch(streets, q), (v,isNew)=>{
+    input.value = v;
+    if(isNew && region && city && area){ addUserLoc(region, city, area, v, null, null); }
+    onStreetPicked(v);
+  }, q.length>=1?'+ Add New Street':'');
+}
+function onStreetPicked(s){
+  const region = document.getElementById('eRegion').value.trim();
+  const city = document.getElementById('eCity').value.trim();
+  const area = document.getElementById('eArea').value.trim();
+  const coords = GH_LOCS[region]?.[city]?.[area]?.[s];
+  if(coords && coords[0]!=null){ document.getElementById('eLat').value = coords[0].toFixed(6); document.getElementById('eLng').value = coords[1].toFixed(6); }
+}
+
+/* ---- GPS MASK ---- */
+function formatGps(input){
+  let v = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  let out = '';
+  if(v.length >= 1) out += v.slice(0,2);
+  if(v.length >= 3) out += '-' + v.slice(2,5);
+  if(v.length >= 6) out += '-' + v.slice(5,9);
+  input.value = out;
+  const hint = document.getElementById('gpsHint');
+  if(!input.value){ hint.textContent = 'Format: AA-###-####'; hint.className='hint-line'; }
+  else if(/^[A-Z]{2}-\d{3}-\d{4}$/.test(input.value)){ hint.textContent = '✓ Valid format'; hint.className='hint-line ok'; }
+  else { hint.textContent = 'Incomplete — format AA-###-####'; hint.className='hint-line'; }
+}
+
+/* ---- UNIT HINTS ---- */
+function updateFloorHint(){
+  const v = parseFloat(document.getElementById('eFloorArea').value);
+  const hint = document.getElementById('floorAreaHint');
+  if(isNaN(v) || v<=0){ hint.textContent=''; hint.className='hint-line'; return; }
+  hint.textContent = `${v.toFixed(2)} sqm`;
+  hint.className = 'hint-line ok';
+}
+function updateLandHints(){
+  const r = parseFloat(document.getElementById('rLand').value);
+  const rhint = document.getElementById('rLandHint');
+  if(!isNaN(r) && r>0){ rhint.textContent = `${r} acre = ${(r*ACRE_TO_SQM).toFixed(2)} sqm`; rhint.className='hint-line ok'; }
+  else { rhint.textContent=''; rhint.className='hint-line'; }
+  const c = parseFloat(document.getElementById('cLand').value);
+  const chint = document.getElementById('cLandHint');
+  if(!isNaN(c) && c>0){ chint.textContent = `${c} acre = ${(c*ACRE_TO_SQM).toFixed(2)} sqm`; chint.className='hint-line ok'; }
+  else { chint.textContent=''; chint.className='hint-line'; }
+}
+document.addEventListener('input', e=>{
+  if(e.target.id==='eFloorArea') updateFloorHint();
+  if(e.target.id==='rLand' || e.target.id==='cLand') updateLandHints();
+});
+
+/* ---- WIZARD ---- */
+function showStep(n){
+  currentStep = n;
+  document.querySelectorAll('.wiz-step').forEach(el=>el.classList.remove('active'));
+  if(n===1){ document.getElementById('wizStep1').classList.add('active'); return; }
+  if(n===2){
+    if(currentType==='Residential') document.getElementById('wizStep2Res').classList.add('active');
+    else if(currentType==='Commercial') document.getElementById('wizStep2Com').classList.add('active');
+    return;
+  }
+  if(n===3){
+    if(currentType==='Residential') document.getElementById('wizStep3Res').classList.add('active');
+    else if(currentType==='Commercial') document.getElementById('wizStep3Com').classList.add('active');
+  }
+}
+function pickType(t){
+  currentType = t;
+  document.querySelectorAll('input[name=ptype]').forEach(r=>{ if(r.value===t) r.checked = true; });
+  document.getElementById('rcRes').classList.toggle('selected', t==='Residential');
+  document.getElementById('rcCom').classList.toggle('selected', t==='Commercial');
+  document.getElementById('wiz1Next').disabled = false;
+  document.getElementById('resLandWrapper').style.display = (t==='Residential') ? 'flex' : 'none';
+}
+function onSubTypePick(){
+  const res = document.getElementById('eResSub').value;
+  const com = document.getElementById('eComSub').value;
+  if(currentType==='Residential'){
+    document.getElementById('wiz2NextRes').disabled = !res;
+    document.getElementById('resDetailsSub').textContent = res ? `Residential ${res}` : '—';
+    document.getElementById('errResSub').classList.remove('show');
+  } else {
+    document.getElementById('wiz2NextCom').disabled = !com;
+    document.getElementById('comDetailsSub').textContent = com ? `Commercial ${com}` : '—';
+    document.getElementById('errComSub').classList.remove('show');
+  }
+}
+function wizNext(step){
+  if(step===1){
+    if(!currentType){ toast('Please select Residential or Commercial'); return; }
+    showStep(2);
+  } else if(step===2){
+    if(currentType==='Residential' && !document.getElementById('eResSub').value){
+      document.getElementById('errResSub').classList.add('show'); return;
+    }
+    if(currentType==='Commercial' && !document.getElementById('eComSub').value){
+      document.getElementById('errComSub').classList.add('show'); return;
+    }
+    showStep(3);
+  }
+}
+function wizBack(step){
+  if(step===2) showStep(1);
+  else if(step===3) showStep(2);
+}
+function onTxTypeChange(){
+  const isSale = document.getElementById('eTxType').value === 'Sale';
+  document.getElementById('amountStar').style.display = isSale ? 'inline' : 'none';
+}
+
+/* ---- EDITOR ---- */
+function openEdit(p, pinLatLng){
+  document.getElementById('editTitle').textContent = p ? 'Edit Property' : 'Add Property';
+  const f = id => document.getElementById(id);
+  f('eName').value=p?.name||'';
+  f('eDev').value=p?.developer||'';
+  f('eRegion').value=p?.region||'';
+  f('eCity').value=p?.city||'';
+  f('eArea').value=p?.area||'';
+  f('eStreet').value=p?.street||'';
+  f('eGps').value=p?.gps||'';
+  f('eLat').value=(p?.lat ?? pinLatLng?.lat ?? '').toString();
+  f('eLng').value=(p?.lng ?? pinLatLng?.lng ?? '').toString();
+  f('eFloorArea').value=p?.floorArea??'';
+  f('eResSub').value=p?.resSub||'';
+  f('eComSub').value=p?.comSub||'';
+  f('eBed').value=p?.bed??'';
+  f('eBath').value=p?.bath??'';
+  f('eWash').value=p?.wash??'';
+  f('eFloors').value=p?.floors??'';
+  f('cWash').value=p?.type==='Commercial'?(p.wash??''):'';
+  f('cFloors').value=p?.type==='Commercial'?(p.floors??''):'';
+  f('cLand').value=p?.type==='Commercial'?(p.land??''):'';
+  f('rLand').value=p?.type==='Residential'?(p.land??''):'';
+  f('eTxType').value=p?.txType||'Sale';
+  f('eTxDate').value=p?.txDate||'';
+  f('eTerm').value=p?.term??'';
+  f('eTermUnit').value=p?.termUnit||'years';
+  f('eInterest').value=p?.interest||'';
+  f('eTitleStatus').value=p?.titleStatus||'';
+  f('eArms').value=p?.arms||'';
+  f('eAmount').value=p?.amount??'';
+  f('eAmountUsd').value=p?.amountUsd??'';
+  f('eDesc').value=p?.desc||'';
+  f('eSource').value=p?.source||'';
+  f('eDataType').value=p?.dataType||'';
+  document.querySelectorAll('#editor .err').forEach(e=>e.classList.remove('show'));
+  document.querySelectorAll('#editor .invalid').forEach(e=>e.classList.remove('invalid'));
+  document.getElementById('editor').dataset.editId = p?.id||'';
+  document.getElementById('editor').classList.add('open');
+
+  currentType = p?.type || '';
+  if(currentType){
+    pickType(currentType);
+    if(currentType==='Residential' && p?.resSub){
+      document.getElementById('wiz2NextRes').disabled = false;
+      document.getElementById('resDetailsSub').textContent = `Residential ${p.resSub}`;
+      showStep(3);
+    } else if(currentType==='Commercial' && p?.comSub){
+      document.getElementById('wiz2NextCom').disabled = false;
+      document.getElementById('comDetailsSub').textContent = `Commercial ${p.comSub}`;
+      showStep(3);
+    } else {
+      showStep(2);
+    }
+  } else {
+    document.getElementById('rcRes').classList.remove('selected');
+    document.getElementById('rcCom').classList.remove('selected');
+    document.getElementById('wiz1Next').disabled = true;
+    document.getElementById('resLandWrapper').style.display = 'none';
+    showStep(1);
+  }
+  onTxTypeChange();
+  formatGps(document.getElementById('eGps'));
+  updateFloorHint(); updateLandHints();
+  updateFxBanner();
+  fetchFxRate(false);
+  setTimeout(()=>document.getElementById('eName').focus(),100);
+}
+function closeEditor(){ document.getElementById('editor').classList.remove('open'); pendingPin=null; }
+function numInRange(el, min, max, label, errs){
+  if(el.value.trim()==='') return null;
+  const v = Number(el.value);
+  if(isNaN(v) || v<min || v>max){
+    el.classList.add('invalid');
+    errs.push(`${label} must be between ${min} and ${max}`);
+    return undefined;
+  }
+  el.classList.remove('invalid');
+  return v;
+}
+function intInRange(el, min, max, label, errs){
+  const v = numInRange(el, min, max, label, errs);
+  if(v===null || v===undefined) return v;
+  if(!Number.isInteger(v)){ el.classList.add('invalid'); errs.push(`${label} must be a whole number`); return undefined; }
+  return v;
+}
+function saveEditor(){
+  const f = id => document.getElementById(id).value.trim();
+  const errs = [];
+  document.querySelectorAll('#editor .err').forEach(e=>e.classList.remove('show'));
+  document.querySelectorAll('#editor .invalid').forEach(e=>e.classList.remove('invalid'));
+  if(!f('eName') || f('eName').length>120){
+    document.getElementById('eName').classList.add('invalid');
+    document.getElementById('errName').classList.add('show');
+    errs.push('Property Name is required (1–120 chars)');
+  }
+  if(!f('eRegion')){ document.getElementById('eRegion').classList.add('invalid'); document.getElementById('errRegion').classList.add('show'); errs.push('Region is required'); }
+  if(!f('eArea')){ document.getElementById('eArea').classList.add('invalid'); document.getElementById('errArea').classList.add('show'); errs.push('Area is required'); }
+  if(!currentType) errs.push('Property Type is required (Residential or Commercial)');
+  const resSub = f('eResSub'); const comSub = f('eComSub');
+  if(currentType==='Residential' && !resSub){ document.getElementById('errResSub').classList.add('show'); errs.push('Residential Sub-Type is required'); }
+  if(currentType==='Commercial' && !comSub){ document.getElementById('errComSub').classList.add('show'); errs.push('Commercial Sub-Type is required'); }
+  const floorArea = numInRange(document.getElementById('eFloorArea'), 1, 100000, 'Floor Area', errs);
+  if(floorArea===null){
+    document.getElementById('errFloorArea').classList.add('show');
+    document.getElementById('eFloorArea').classList.add('invalid');
+    errs.push('Floor Area (sqm) is required');
+  }
+  let bed=null, bath=null, wash=null, floors=null, land=null;
+  if(currentType==='Residential'){
+    bed = intInRange(document.getElementById('eBed'), 0, 20, 'Bedrooms', errs);
+    bath = intInRange(document.getElementById('eBath'), 0, 20, 'Bathrooms', errs);
+    wash = intInRange(document.getElementById('eWash'), 0, 20, 'Washrooms', errs);
+    floors = intInRange(document.getElementById('eFloors'), 0, 50, 'Total Floors', errs);
+    land = numInRange(document.getElementById('rLand'), 0.01, 10000, 'Land Size', errs);
+    if(land===null){
+      document.getElementById('errRLand').classList.add('show');
+      document.getElementById('rLand').classList.add('invalid');
+      errs.push('Land Size (acre) is required for Residential');
+    }
+  } else if(currentType==='Commercial'){
+    wash = intInRange(document.getElementById('cWash'), 0, 20, 'Washrooms', errs);
+    floors = intInRange(document.getElementById('cFloors'), 0, 50, 'Total Floors', errs);
+    land = numInRange(document.getElementById('cLand'), 0.01, 10000, 'Land Size', errs);
+    if(land===null){
+      document.getElementById('errCLand').classList.add('show');
+      document.getElementById('cLand').classList.add('invalid');
+      errs.push('Land Size (acre) is required for Commercial');
+    }
+  }
+  const latEl = document.getElementById('eLat');
+  const lngEl = document.getElementById('eLng');
+  let lat=null, lng=null;
+  if(latEl.value.trim()!==''){
+    const v = Number(latEl.value);
+    if(isNaN(v)||v<-1.5||v>11.5){ latEl.classList.add('invalid'); document.getElementById('errLat').classList.add('show'); errs.push('Latitude must be between -1.5 and 11.5'); }
+    else lat = v;
+  }
+  if(lngEl.value.trim()!==''){
+    const v = Number(lngEl.value);
+    if(isNaN(v)||v<-3.5||v>1.5){ lngEl.classList.add('invalid'); document.getElementById('errLng').classList.add('show'); errs.push('Longitude must be between -3.5 and 1.5'); }
+    else lng = v;
+  }
+  const gps = f('eGps');
+  if(gps && !/^[A-Z]{2}-\d{3}-\d{4}$/.test(gps)){
+    document.getElementById('eGps').classList.add('invalid');
+    errs.push('Ghana Post GPS format is invalid (AA-###-####)');
+  }
+  const txType = f('eTxType');
+  const amount = numInRange(document.getElementById('eAmount'), 0, 100000000000, 'Amount (GHS)', errs);
+  if(txType==='Sale' && (amount===null || amount===0)){
+    document.getElementById('eAmount').classList.add('invalid');
+    document.getElementById('errAmount').classList.add('show');
+    errs.push('Amount (GHS) is required for Sale transactions');
+  }
+  const amountUsd = numInRange(document.getElementById('eAmountUsd'), 0, 100000000000, 'Amount (USD)', errs);
+  if(errs.length){ toast('⚠️ ' + errs[0]); return; }
+  const landSqm = land!=null ? +(land * ACRE_TO_SQM).toFixed(2) : null;
+  const editId=document.getElementById('editor').dataset.editId;
+  const existing=editId?props.find(p=>p.id===editId):null;
+  const rec={
+    id:editId||('p_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),
+    name:f('eName'),developer:f('eDev'),type:currentType,
+    resSub: currentType==='Residential' ? resSub : '',
+    comSub: currentType==='Commercial' ? comSub : '',
+    region:f('eRegion'),city:f('eCity'),area:f('eArea'),street:f('eStreet'),gps:gps,
+    lat:lat, lng:lng,
+    bed, bath, wash, floors,
+    floorArea:floorArea,
+    land:land, landSqm:landSqm,
+    txType:txType, txDate:f('eTxDate'),
+    term:intInRange(document.getElementById('eTerm'), 0, 999, 'Unexpired Term', []) ?? null,
+    termUnit:document.getElementById('eTermUnit').value,
+    interest:f('eInterest'), titleStatus:f('eTitleStatus'), arms:f('eArms'),
+    amount:amount, amountUsd:amountUsd,
+    desc:f('eDesc'), source:f('eSource'), dataType:f('eDataType'),
+    createdAt:existing?.createdAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  if(existing){ props[props.findIndex(p=>p.id===editId)]=rec; } else { props.unshift(rec); }
+  save(); closeEditor(); refresh(); toast('✓ Property Saved Successfully');
+}
+
+/* ---- EXPORTS ---- */
+function escapeXml(s){ return String(s??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c])); }
+function csvCell(v){ if(v==null) return ''; const s=String(v); if(/[",\n]/.test(s)) return '"'+s.replace(/"/g,'""')+'"'; return s; }
+function exportCSV(){
+  const data = getVisible();
+  if(!data.length){ toast('No properties to export'); return; }
+  const headers=['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type'];
+  const rows = data.map(p=>[p.name,p.developer,p.type,p.type==='Residential'?p.resSub:p.comSub,p.region,p.city,p.area,p.street,p.gps,p.lat!=null?p.lat.toFixed(7):'',p.lng!=null?p.lng.toFixed(7):'',p.bed,p.bath,p.wash,p.floors,p.floorArea,p.land,p.landSqm,p.txType,p.term,p.termUnit,p.interest,p.titleStatus,p.txDate,p.arms,p.amount,p.amountUsd,p.desc,p.source,p.dataType]);
+  const csv = '\uFEFF'+[headers,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(csv,'ghana-properties.csv','text/csv;charset=utf-8');
+  toast('CSV downloaded');
+}
+function buildKML(){
+  const data = getVisible();
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Ghana Property Market Data</name><description>Exported ${new Date().toLocaleString()}</description>
+${data.map(p=>{
+    const coords = (p.lat!=null && p.lng!=null) ? `${p.lng},${p.lat},0` : '';
+    const sub = p.type==='Residential' ? p.resSub : p.comSub;
+    const descRows = [
+      ['Developer',p.developer],['Type',p.type],['Sub-Type',sub],['Region',p.region],['City',p.city],
+      ['Area',p.area],['Street',p.street],['GPS',p.gps],
+      ['Bed',p.bed],['Bath',p.bath],['Wash',p.wash],['Floors',p.floors],
+      ['Floor Area',fmtFloorArea(p)],['Land Size',fmtLand(p)],
+      ['Transaction',p.txType],['Term',fmtTerm(p)],['Interest',p.interest],
+      ['Title',p.titleStatus],['Date',p.txDate],['Arms Length',p.arms],
+      ['Amount GHS',p.amount],['Amount USD',p.amountUsd],
+      ['Source',p.source],['Data Type',p.dataType]
+    ].filter(([k,v])=>v!=null && String(v).trim()!=='').map(([k,v])=>`<b>${escapeXml(k)}:</b> ${escapeXml(v)}`).join('<br/>');
+    return `    <Placemark><name>${escapeXml(p.name||'Untitled')}</name><description><![CDATA[${descRows}${p.desc?'<br/><br/>'+escapeXml(p.desc):''}]]></description>${coords?`<Point><coordinates>${coords}</coordinates></Point>`:''}</Placemark>`;
+  }).join('\n')}
+</Document></kml>`;
+}
+function exportKML(){
+  if(!getVisible().length){ toast('No properties to export'); return; }
+  downloadBlob(buildKML(),'ghana-properties.kml','application/vnd.google-earth.kml+xml');
+  toast('KML downloaded');
+}
+async function exportKMZ(){
+  if(!getVisible().length){ toast('No properties to export'); return; }
+  const kml = buildKML();
+  if(typeof CompressionStream !== 'undefined'){
+    try{
+      const enc = new TextEncoder().encode(kml);
+      const cs = new CompressionStream('deflate');
+      const stream = new Blob([enc]).stream().pipeThrough(cs);
+      const compressed = await new Response(stream).arrayBuffer();
+      const zip = buildZip(new Uint8Array(compressed), new TextEncoder().encode('doc.kml'));
+      downloadBlob(zip,'ghana-properties.kmz','application/vnd.google-earth.kmz');
+      toast('KMZ downloaded'); return;
+    }catch(e){ console.warn(e); }
+  }
+  downloadBlob(kml,'ghana-properties.kml','application/vnd.google-earth.kml+xml');
+  toast('KMZ unsupported — KML downloaded');
+}
+function buildZip(deflated, filenameBytes){
+  const crc = crc32(deflated);
+  const fnLen = filenameBytes.length;
+  const local = new Uint8Array(30 + fnLen + deflated.length);
+  const dv = new DataView(local.buffer);
+  dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true);
+  dv.setUint16(8, 8, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+  dv.setUint32(14, crc, true); dv.setUint32(18, deflated.length, true); dv.setUint32(22, deflated.length, true);
+  dv.setUint16(26, fnLen, true); dv.setUint16(28, 0, true);
+  local.set(filenameBytes, 30); local.set(deflated, 30 + fnLen);
+  const central = new Uint8Array(46 + fnLen);
+  const cdv = new DataView(central.buffer);
+  cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+  cdv.setUint16(8, 0, true); cdv.setUint16(10, 8, true); cdv.setUint16(12, 0, true); cdv.setUint16(14, 0, true);
+  cdv.setUint32(16, crc, true); cdv.setUint32(20, deflated.length, true); cdv.setUint32(24, deflated.length, true);
+  cdv.setUint16(28, fnLen, true); cdv.setUint16(30, 0, true); cdv.setUint16(32, 0, true);
+  cdv.setUint16(34, 0, true); cdv.setUint16(36, 0, true); cdv.setUint32(38, 0, true); cdv.setUint32(42, 0, true);
+  central.set(filenameBytes, 46);
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(4, 0, true); edv.setUint16(6, 0, true);
+  edv.setUint16(8, 1, true); edv.setUint16(10, 1, true);
+  edv.setUint32(12, central.length, true); edv.setUint32(16, local.length, true); edv.setUint16(20, 0, true);
+  const out = new Uint8Array(local.length + central.length + eocd.length);
+  out.set(local, 0); out.set(central, local.length); out.set(eocd, local.length + central.length);
+  return out;
+}
+let crcTable = null;
+function crc32(buf){
+  if(!crcTable){ crcTable = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); crcTable[n]=c>>>0; } }
+  let crc=0xFFFFFFFF;
+  for(let i=0;i<buf.length;i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc>>>8);
+  return (crc ^ 0xFFFFFFFF)>>>0;
+}
+function exportGeoJSON(){
+  const data = getVisible();
+  if(!data.length){ toast('No properties to export'); return; }
+  const fc = { type:'FeatureCollection', features: data.filter(p=>p.lat!=null && p.lng!=null).map(p=>({
+    type:'Feature', geometry:{type:'Point',coordinates:[p.lng,p.lat]},
+    properties:{
+      name:p.name,developer:p.developer,type:p.type,resSub:p.resSub,comSub:p.comSub,
+      region:p.region,city:p.city,area:p.area,street:p.street,gps:p.gps,
+      bed:p.bed,bath:p.bath,wash:p.wash,floors:p.floors,
+      floorArea:p.floorArea,land:p.land,landSqm:p.landSqm,
+      txType:p.txType,txDate:p.txDate,term:p.term,termUnit:p.termUnit,
+      interest:p.interest,titleStatus:p.titleStatus,arms:p.arms,
+      amount:p.amount,amountUsd:p.amountUsd,desc:p.desc,source:p.source,dataType:p.dataType
+    }
+  }))};
+  downloadBlob(JSON.stringify(fc,null,2),'ghana-properties.geojson','application/geo+json');
+  toast('GeoJSON downloaded');
+}
+function exportJSON(){
+  downloadBlob(JSON.stringify(props,null,2),'ghana-properties-backup.json','application/json');
+  toast('Backup downloaded');
+}
+function importJSON(){
+  const input = document.createElement('input');
+  input.type='file'; input.accept='.json,application/json';
+  input.onchange = e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const r = new FileReader();
+    r.onload = ev=>{
+      try{
+        const data = JSON.parse(ev.target.result);
+        if(!Array.isArray(data)) throw new Error('Not an array');
+        if(!confirm(`Restore ${data.length} properties? This will replace current data.`)) return;
+        props = data; save(); refresh(); toast('Backup restored');
+      }catch(err){ toast('Invalid backup file'); }
+    };
+    r.readAsText(file);
+  };
+  input.click();
+}
+function openMyMapsImport(){
+  toast('Download KML first, then create a new map and import');
+  setTimeout(()=>window.open('https://www.google.com/maps/d/','_blank'), 800);
+}
+function copyMap(){
+  const data = btoa(unescape(encodeURIComponent(JSON.stringify(props))));
+  const url = location.href.split('#')[0] + '#map=' + data;
+  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(url).then(()=>toast('Map link copied'),()=>prompt('Copy this link:',url)); }
+  else prompt('Copy this link:', url);
+}
+function embedMap(){
+  const base = location.href.split('#')[0];
+  const data = btoa(unescape(encodeURIComponent(JSON.stringify(props))));
+  const url = base + '#map=' + data;
+  const snippet = `<iframe src="${url}" width="100%" height="600" style="border:0;border-radius:12px" allowfullscreen loading="lazy"></iframe>`;
+  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(snippet).then(()=>toast('Embed code copied'),()=>prompt('Copy embed code:',snippet)); }
+  else prompt('Copy embed code:', snippet);
+}
+function printMap(){ window.print(); }
+function clearAll(){
+  if(!confirm('Delete ALL properties? This cannot be undone.')) return;
+  if(!confirm('Are you absolutely sure? All data will be lost.')) return;
+  props = []; save(); refresh(); toast('All data cleared');
+}
+function downloadBlob(data, filename, mime){
+  const blob = data instanceof Blob ? data : new Blob([data], {type:mime||'application/octet-stream'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 3000);
+}
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tid); t._tid=setTimeout(()=>t.classList.remove('show'),3200); }
+
+/* BOOT */
+load();
+initMap();
+refresh();
+fetchFxRate(false);
+initVoice();
+if(location.hash.startsWith('#map=') || location.hash.startsWith('#data=')){
+  try{
+    const raw = location.hash.slice(location.hash.indexOf('=')+1);
+    const shared = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if(Array.isArray(shared) && shared.length){
+      if(confirm(`This link contains ${shared.length} shared properties. Load them?`)){ props = shared; save(); refresh(); }
+    }
+    history.replaceState(null,'',location.pathname);
+  }catch(e){ console.warn('Bad share link', e); }
+}
+</script>
+</body>
+</html>
