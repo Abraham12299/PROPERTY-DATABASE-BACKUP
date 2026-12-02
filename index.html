@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -72,10 +71,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 .fab-wrap{position:relative;display:flex;align-items:center}
 .fab-label{background:var(--navy);color:#fff;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;opacity:0;transform:translateX(6px);transition:.15s;pointer-events:none;position:absolute;right:64px;top:50%;margin-top:-11px}
 .fab-wrap:hover .fab-label{opacity:1;transform:translateX(0)}
-@keyframes voice-pulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(197,34,31,.7)}
-  50%{box-shadow:0 0 0 14px rgba(197,34,31,0)}
-}
+@keyframes voice-pulse{0%,100%{box-shadow:0 0 0 0 rgba(197,34,31,.7)}50%{box-shadow:0 0 0 14px rgba(197,34,31,0)}}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:5000;padding:12px;overflow-y:auto;align-items:flex-start;justify-content:center}
 .overlay.open{display:flex}
 .card{background:#fff;width:100%;max-width:640px;border-radius:14px;box-shadow:0 12px 48px rgba(0,0,0,.35);margin:auto;display:flex;flex-direction:column;max-height:92vh}
@@ -101,14 +97,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 .b-navy{background:var(--navy);color:#fff}
 .b-grey{background:#e5e7eb;color:#111}
 .b-green:disabled{opacity:.45;cursor:not-allowed}
-
-/* FORM */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-grid .full{grid-column:1/-1}
 .field{display:flex;flex-direction:column;gap:3px;position:relative}
 .field label{font-size:11.5px;font-weight:700;color:#333}
 .field input,.field select,.field textarea{padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px;background:#fff}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(18,60,99,.1)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(18,60,99,.1);border-color:var(--green)}
+.field.dictating input,.field.dictating select,.field.dictating textarea{border-color:var(--red);background:#fff9f9}
 .field input.invalid,.field select.invalid,.field textarea.invalid{border-color:var(--red);background:#fff5f5}
 .field .err{color:var(--red);font-size:10.5px;display:none}
 .field .err.show{display:block}
@@ -122,8 +117,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 .sugg .add-new{color:var(--navy);font-weight:700;border-top:1px dashed #d0d7e0}
 .unit-row{display:grid;grid-template-columns:2fr 1fr;gap:6px}
 .required-star{color:var(--red);font-weight:700}
-
-/* WIZARD */
 .wiz-step{display:none}
 .wiz-step.active{display:block}
 .wiz-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eef1f4}
@@ -139,13 +132,32 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 .radio-card .rc-desc{font-size:11.5px;color:var(--muted);margin-top:2px}
 .wiz-nav{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #eef1f4}
 .wiz-nav button{flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
-
-/* FX */
 .fx-banner{background:#eef7ff;border:1px solid #7aa7d9;border-radius:8px;padding:8px 12px;font-size:12px;color:#0b2a4a;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .fx-banner .rate{font-weight:700;font-family:ui-monospace,Menlo,monospace}
 .fx-banner .refresh{background:#fff;border:1px solid #7aa7d9;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;color:var(--navy);font-weight:600}
 
-/* VOICE UI */
+/* CHAT LOG */
+.chat-log{
+  position:fixed;bottom:110px;left:16px;
+  max-width:360px;max-height:320px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:6px;
+  z-index:9400;pointer-events:none;
+  opacity:0;transition:opacity .3s;
+}
+.chat-log.active{opacity:1}
+.chat-msg{
+  padding:8px 12px;border-radius:14px;font-size:12.5px;line-height:1.4;
+  box-shadow:0 2px 10px rgba(0,0,0,.2);max-width:100%;word-wrap:break-word;
+  animation:chat-in .25s ease-out;
+}
+.chat-msg.user{background:rgba(26,77,143,.95);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-msg.bot{background:rgba(11,42,74,.95);color:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.chat-msg.bot.success{background:rgba(13,101,45,.95)}
+.chat-msg.bot.warn{background:rgba(232,113,10,.95)}
+.chat-msg.bot.error{background:rgba(197,34,31,.95)}
+.chat-msg.bot.info{background:rgba(18,60,99,.95)}
+@keyframes chat-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
 .voice-status{
   position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
   background:var(--navy);color:#fff;border-radius:16px;
@@ -157,8 +169,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 .voice-status .vs-mic{
   width:36px;height:36px;border-radius:50%;background:var(--red);
   display:flex;align-items:center;justify-content:center;
-  font-size:18px;animation:voice-pulse 1.5s ease-in-out infinite;
-  flex-shrink:0;
+  font-size:18px;animation:voice-pulse 1.5s ease-in-out infinite;flex-shrink:0;
 }
 .voice-status .vs-text{flex:1;min-width:0}
 .voice-status .vs-label{font-size:10px;color:#c9d6e4;text-transform:uppercase;letter-spacing:.6px;font-weight:800}
@@ -168,12 +179,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 .voice-help-list{list-style:none;padding:0;margin:0}
 .voice-help-list li{padding:8px 16px;border-bottom:1px solid #f0f3f6;font-size:12.5px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .voice-help-list li:last-child{border-bottom:none}
-.voice-help-list .cmd{font-family:ui-monospace,Menlo,monospace;background:#eef4fb;padding:3px 9px;border-radius:5px;font-size:11px;color:var(--navy);font-weight:700;white-space:nowrap}
+.voice-help-list .cmd{font-family:ui-monospace,Menlo,monospace;background:#eef4fb;padding:3px 9px;border-radius:5px;font-size:11px;color:var(--navy);font-weight:700;white-space:nowrap;text-align:right}
 .voice-help-section{padding:12px 16px 4px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;background:#fafbfc}
 
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;z-index:10000;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:90vw;text-align:center}
 .toast.show{opacity:1}
-@media print{ #sidebar,#toggleSidebar,.fab-stack,.adding-banner,.toast,.overlay,.voice-status{display:none!important} #mapWrap{position:static;height:100vh} #map{height:100vh!important} }
+@media print{ #sidebar,#toggleSidebar,.fab-stack,.adding-banner,.toast,.overlay,.voice-status,.chat-log{display:none!important} #mapWrap{position:static;height:100vh} #map{height:100vh!important} }
 @media(max-width:640px){
   #app{flex-direction:column}
   #sidebar{width:100%;max-width:none;height:50vh;order:2;border-right:none;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08)}
@@ -183,6 +194,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
   .fab-stack{bottom:16px;right:10px}
   #menuPanel.open{max-height:50vh}
   .voice-status{bottom:12px;min-width:auto;width:calc(100vw - 24px)}
+  .chat-log{bottom:100px;left:8px;right:8px;max-width:none;max-height:180px}
+  .chat-msg{font-size:12px;padding:7px 10px}
 }
 </style>
 </head>
@@ -224,6 +237,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
         <h4>Data</h4>
         <button class="menu-item" onclick="closeMenu();exportJSON()"><span class="mi-icon">💾</span><span class="mi-label">Backup (JSON)<span class="mi-hint">Full database snapshot</span></span></button>
         <button class="menu-item" onclick="closeMenu();importJSON()"><span class="mi-icon">📥</span><span class="mi-label">Restore (JSON)<span class="mi-hint">Load a backup</span></span></button>
+        <button class="menu-item" onclick="closeMenu();undoLast()"><span class="mi-icon">↶</span><span class="mi-label">Undo Last Action<span class="mi-hint">Revert your last change</span></span></button>
         <button class="menu-item danger" onclick="closeMenu();clearAll()"><span class="mi-icon">🗑</span><span class="mi-label">Clear All Data<span class="mi-hint">Cannot be undone</span></span></button>
       </div>
     </div>
@@ -236,20 +250,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
       <div class="layer">
         <div class="layer-head">
           <input type="checkbox" id="layerTx" checked onchange="refresh()">
-          <div style="flex:1">
-            <div class="title">Market Data / Transactions</div>
-            <div class="sub">Styled by Transaction Type</div>
-          </div>
+          <div style="flex:1"><div class="title">Market Data / Transactions</div><div class="sub">Styled by Transaction Type</div></div>
         </div>
         <div class="legend" id="legendTx"></div>
       </div>
       <div class="layer">
         <div class="layer-head">
           <input type="checkbox" id="layerRegion" checked onchange="refresh()">
-          <div style="flex:1">
-            <div class="title">Regional / Portfolio Coverage</div>
-            <div class="sub">Styled by Region</div>
-          </div>
+          <div style="flex:1"><div class="title">Regional / Portfolio Coverage</div><div class="sub">Styled by Region</div></div>
         </div>
         <div class="legend" id="legendRegion"></div>
       </div>
@@ -275,7 +283,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
   </div>
 </div>
 
-<!-- VOICE STATUS OVERLAY -->
+<div id="chatLog" class="chat-log"></div>
+
 <div id="voiceStatus" class="voice-status">
   <div class="vs-mic">🎤</div>
   <div class="vs-text">
@@ -285,62 +294,59 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
   <button onclick="toggleVoice()" title="Stop listening">✕</button>
 </div>
 
-<!-- VOICE HELP MODAL -->
 <div class="overlay" id="voiceHelp" onclick="if(event.target===this)closeVoiceHelp()">
   <div class="card" onclick="event.stopPropagation()">
-    <div class="card-head">
-      <div class="ttl">🎤 Voice Commands</div>
-      <div class="actions"><button onclick="closeVoiceHelp()">✕</button></div>
-    </div>
+    <div class="card-head"><div class="ttl">🎤 Voice — talk to it like a helper</div><div class="actions"><button onclick="closeVoiceHelp()">✕</button></div></div>
     <div class="card-body" style="padding:0">
-      <div class="voice-help-section">Navigation</div>
+      <div class="voice-help-section">Dictation — say the value when a field is focused</div>
       <ul class="voice-help-list">
-        <li><span>Open the property editor</span><span class="cmd">"add property"</span></li>
-        <li><span>Open the menu panel</span><span class="cmd">"menu"</span></li>
-        <li><span>Close any open dialog</span><span class="cmd">"close"</span></li>
-        <li><span>Save the current property</span><span class="cmd">"save"</span></li>
-        <li><span>Wizard — next step</span><span class="cmd">"next"</span></li>
-        <li><span>Wizard — previous step</span><span class="cmd">"back"</span></li>
-        <li><span>Wizard step 1 — pick type</span><span class="cmd">"residential"</span></li>
-        <li><span>Wizard step 1 — pick type</span><span class="cmd">"commercial"</span></li>
+        <li><span>Focused on any field, just say the value</span><span class="cmd">"Sunset Villa"</span></li>
+        <li><span>Type into a specific field</span><span class="cmd">"set bedrooms to four"</span></li>
+        <li><span>Type into a specific field</span><span class="cmd">"type Kanda Highway into street"</span></li>
+        <li><span>Bulk fill</span><span class="cmd">"four bedrooms three bathrooms"</span></li>
+        <li><span>Smart fill — full phrase</span><span class="cmd">"a four bedroom house in Kanda Accra"</span></li>
       </ul>
-      <div class="voice-help-section">Filters</div>
+      <div class="voice-help-section">Undo</div>
       <ul class="voice-help-list">
-        <li><span>Show Sale properties only</span><span class="cmd">"show sale"</span></li>
-        <li><span>Show Rental properties only</span><span class="cmd">"show rentals"</span></li>
+        <li><span>Undo the last change</span><span class="cmd">"undo"</span></li>
+        <li><span>Same as undo</span><span class="cmd">"undo that"</span></li>
+      </ul>
+      <div class="voice-help-section">Editor & Wizard</div>
+      <ul class="voice-help-list">
+        <li><span>Open editor</span><span class="cmd">"add property"</span></li>
+        <li><span>Save the form</span><span class="cmd">"save"</span></li>
+        <li><span>Wizard navigation</span><span class="cmd">"next" / "back"</span></li>
+        <li><span>Wizard step 1 pick type</span><span class="cmd">"residential" / "commercial"</span></li>
+        <li><span>Close dialog</span><span class="cmd">"close"</span></li>
+      </ul>
+      <div class="voice-help-section">Filters & Search</div>
+      <ul class="voice-help-list">
+        <li><span>Filter by transaction type</span><span class="cmd">"show sale" / "show rentals"</span></li>
         <li><span>Filter by property type</span><span class="cmd">"show residential"</span></li>
         <li><span>Filter by region</span><span class="cmd">"show Ashanti"</span></li>
-        <li><span>Clear all filters</span><span class="cmd">"clear filters"</span></li>
+        <li><span>Search</span><span class="cmd">"search for Kanda"</span></li>
+        <li><span>Clear filters</span><span class="cmd">"clear filters"</span></li>
       </ul>
-      <div class="voice-help-section">Map</div>
+      <div class="voice-help-section">Map & Export</div>
       <ul class="voice-help-list">
-        <li><span>Zoom to see all properties</span><span class="cmd">"show all"</span></li>
-        <li><span>Center on your GPS location</span><span class="cmd">"my location"</span></li>
-        <li><span>Zoom in</span><span class="cmd">"zoom in"</span></li>
-        <li><span>Zoom out</span><span class="cmd">"zoom out"</span></li>
+        <li><span>See all pins</span><span class="cmd">"show all"</span></li>
+        <li><span>Go to your location</span><span class="cmd">"my location"</span></li>
+        <li><span>Zoom</span><span class="cmd">"zoom in" / "zoom out"</span></li>
+        <li><span>Export KML / CSV / GeoJSON</span><span class="cmd">"export kml"</span></li>
+        <li><span>Print</span><span class="cmd">"print"</span></li>
       </ul>
-      <div class="voice-help-section">Search & Export</div>
+      <div class="voice-help-section">Chat controls</div>
       <ul class="voice-help-list">
-        <li><span>Search the table</span><span class="cmd">"search for Kanda"</span></li>
-        <li><span>Export KML (for My Maps)</span><span class="cmd">"export kml"</span></li>
-        <li><span>Export CSV (Excel)</span><span class="cmd">"export csv"</span></li>
-        <li><span>Export GeoJSON</span><span class="cmd">"export geojson"</span></li>
-        <li><span>Print the current map</span><span class="cmd">"print"</span></li>
-      </ul>
-      <div class="voice-help-section">Other</div>
-      <ul class="voice-help-list">
-        <li><span>Show this help</span><span class="cmd">"help"</span></li>
         <li><span>Mute spoken replies</span><span class="cmd">"mute"</span></li>
-        <li><span>Unmute spoken replies</span><span class="cmd">"unmute"</span></li>
+        <li><span>Unmute</span><span class="cmd">"unmute"</span></li>
+        <li><span>Count properties</span><span class="cmd">"how many properties"</span></li>
+        <li><span>Total portfolio value</span><span class="cmd">"what's the total value"</span></li>
       </ul>
     </div>
-    <div class="card-foot">
-      <button class="b-grey" onclick="closeVoiceHelp()">Close</button>
-    </div>
+    <div class="card-foot"><button class="b-grey" onclick="closeVoiceHelp()">Close</button></div>
   </div>
 </div>
 
-<!-- INSPECTOR -->
 <div class="overlay" id="inspector" onclick="if(event.target===this)closeInspector()">
   <div class="card" onclick="event.stopPropagation()">
     <div class="card-head">
@@ -360,51 +366,22 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
   </div>
 </div>
 
-<!-- EDITOR -->
 <div class="overlay" id="editor" onclick="if(event.target===this)closeEditor()">
   <div class="card" onclick="event.stopPropagation()">
-    <div class="card-head">
-      <div class="ttl" id="editTitle">Add Property</div>
-      <div class="actions"><button onclick="closeEditor()">✕</button></div>
-    </div>
+    <div class="card-head"><div class="ttl" id="editTitle">Add Property</div><div class="actions"><button onclick="closeEditor()">✕</button></div></div>
     <div class="card-body">
       <div class="form-grid">
         <div class="section-title">Property</div>
         <div class="field full"><label>Property Name <span class="required-star">*</span></label><input id="eName" placeholder="e.g. Sunset Villa" autocomplete="off" maxlength="120"><div class="err" id="errName">Required (1–120 characters)</div></div>
         <div class="field"><label>Developer</label><input id="eDev" placeholder="e.g. Gold Fields Estates" autocomplete="off" maxlength="120"></div>
-
         <div class="section-title">Location (type to search)</div>
-        <div class="field"><label>Region <span class="required-star">*</span></label>
-          <input id="eRegion" placeholder="e.g. Greater Accra" autocomplete="off" oninput="suggestRegion(this)" onfocus="suggestRegion(this)" maxlength="60">
-          <div class="sugg" id="suggRegion"></div>
-          <div class="err" id="errRegion">Required — pick from suggestions or add new</div>
-        </div>
-        <div class="field"><label>City / Town</label>
-          <input id="eCity" placeholder="e.g. Acc" autocomplete="off" oninput="suggestCity(this)" onfocus="suggestCity(this)" maxlength="60">
-          <div class="sugg" id="suggCity"></div>
-        </div>
-        <div class="field"><label>Neighbourhood / Area <span class="required-star">*</span></label>
-          <input id="eArea" placeholder="e.g. Kanda" autocomplete="off" oninput="suggestArea(this)" onfocus="suggestArea(this)" maxlength="80">
-          <div class="sugg" id="suggArea"></div>
-          <div class="err" id="errArea">Required</div>
-        </div>
-        <div class="field"><label>Street Name</label>
-          <input id="eStreet" placeholder="e.g. Kanda Highway" autocomplete="off" oninput="suggestStreet(this)" onfocus="suggestStreet(this)" maxlength="120">
-          <div class="sugg" id="suggStreet"></div>
-        </div>
-        <div class="field"><label>Ghana Post GPS</label>
-          <input id="eGps" placeholder="GA-123-4567" autocomplete="off" maxlength="12" oninput="formatGps(this)">
-          <div class="hint-line" id="gpsHint">Format: AA-###-####</div>
-        </div>
-        <div class="field"><label>Latitude</label>
-          <input id="eLat" type="number" step="0.000001" min="-1.5" max="11.5" placeholder="5.6037">
-          <div class="err" id="errLat">Must be between -1.5 and 11.5</div>
-        </div>
-        <div class="field"><label>Longitude</label>
-          <input id="eLng" type="number" step="0.000001" min="-3.5" max="1.5" placeholder="-0.1870">
-          <div class="err" id="errLng">Must be between -3.5 and 1.5</div>
-        </div>
-
+        <div class="field"><label>Region <span class="required-star">*</span></label><input id="eRegion" placeholder="e.g. Greater Accra" autocomplete="off" oninput="suggestRegion(this)" onfocus="suggestRegion(this)" maxlength="60"><div class="sugg" id="suggRegion"></div><div class="err" id="errRegion">Required — pick from suggestions or add new</div></div>
+        <div class="field"><label>City / Town</label><input id="eCity" placeholder="e.g. Acc" autocomplete="off" oninput="suggestCity(this)" onfocus="suggestCity(this)" maxlength="60"><div class="sugg" id="suggCity"></div></div>
+        <div class="field"><label>Neighbourhood / Area <span class="required-star">*</span></label><input id="eArea" placeholder="e.g. Kanda" autocomplete="off" oninput="suggestArea(this)" onfocus="suggestArea(this)" maxlength="80"><div class="sugg" id="suggArea"></div><div class="err" id="errArea">Required</div></div>
+        <div class="field"><label>Street Name</label><input id="eStreet" placeholder="e.g. Kanda Highway" autocomplete="off" oninput="suggestStreet(this)" onfocus="suggestStreet(this)" maxlength="120"><div class="sugg" id="suggStreet"></div></div>
+        <div class="field"><label>Ghana Post GPS</label><input id="eGps" placeholder="GA-123-4567" autocomplete="off" maxlength="12" oninput="formatGps(this)"><div class="hint-line" id="gpsHint">Format: AA-###-####</div></div>
+        <div class="field"><label>Latitude</label><input id="eLat" type="number" step="0.000001" min="-1.5" max="11.5" placeholder="5.6037"><div class="err" id="errLat">Must be between -1.5 and 11.5</div></div>
+        <div class="field"><label>Longitude</label><input id="eLng" type="number" step="0.000001" min="-3.5" max="1.5" placeholder="-0.1870"><div class="err" id="errLng">Must be between -3.5 and 1.5</div></div>
         <div class="section-title">Property Classification</div>
         <div class="wiz-step active" id="wizStep1">
           <div class="wiz-header"><div class="wiz-badge">1</div><div><div class="wiz-title">Select Property Type</div><div class="wiz-sub">Choose one category to continue</div></div></div>
@@ -414,25 +391,16 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
           </div>
           <div class="wiz-nav"><button class="b-green" id="wiz1Next" onclick="wizNext(1)" disabled>Next ></button></div>
         </div>
-
         <div class="wiz-step" id="wizStep2Res">
           <div class="wiz-header"><div class="wiz-badge">2</div><div><div class="wiz-title">Residential — Choose Sub-Type</div><div class="wiz-sub">Pick the residential property style</div></div></div>
-          <div class="field"><label>Residential Sub-Type <span class="required-star">*</span></label>
-            <select id="eResSub" onchange="onSubTypePick()"><option value="">— select —</option><option>Townhouse</option><option>House</option><option>Apartment</option><option>Detached</option><option>Semi-Detached</option></select>
-            <div class="err" id="errResSub">Required</div>
-          </div>
+          <div class="field"><label>Residential Sub-Type <span class="required-star">*</span></label><select id="eResSub" onchange="onSubTypePick()"><option value="">— select —</option><option>Townhouse</option><option>House</option><option>Apartment</option><option>Detached</option><option>Semi-Detached</option></select><div class="err" id="errResSub">Required</div></div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(2)">< Back</button><button class="b-green" id="wiz2NextRes" onclick="wizNext(2)" disabled>Next ></button></div>
         </div>
-
         <div class="wiz-step" id="wizStep2Com">
           <div class="wiz-header"><div class="wiz-badge">2</div><div><div class="wiz-title">Commercial — Choose Sub-Type</div><div class="wiz-sub">Pick the commercial property style</div></div></div>
-          <div class="field"><label>Commercial Sub-Type <span class="required-star">*</span></label>
-            <select id="eComSub" onchange="onSubTypePick()"><option value="">— select —</option><option>Office</option><option>Retail</option><option>Warehouse</option><option>Shops</option><option>Mall</option></select>
-            <div class="err" id="errComSub">Required</div>
-          </div>
+          <div class="field"><label>Commercial Sub-Type <span class="required-star">*</span></label><select id="eComSub" onchange="onSubTypePick()"><option value="">— select —</option><option>Office</option><option>Retail</option><option>Warehouse</option><option>Shops</option><option>Mall</option></select><div class="err" id="errComSub">Required</div></div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(2)">< Back</button><button class="b-green" id="wiz2NextCom" onclick="wizNext(2)" disabled>Next ></button></div>
         </div>
-
         <div class="wiz-step" id="wizStep3Res">
           <div class="wiz-header"><div class="wiz-badge">3</div><div><div class="wiz-title">Residential Details</div><div class="wiz-sub" id="resDetailsSub">—</div></div></div>
           <div class="field"><label>Bedroom</label><input id="eBed" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
@@ -441,7 +409,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
           <div class="field"><label>Total Floor / Fl.</label><input id="eFloors" type="number" min="0" max="50" step="1" placeholder="0–50"></div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(3)">< Back</button></div>
         </div>
-
         <div class="wiz-step" id="wizStep3Com">
           <div class="wiz-header"><div class="wiz-badge">3</div><div><div class="wiz-title">Commercial Details</div><div class="wiz-sub" id="comDetailsSub">—</div></div></div>
           <div class="field"><label>Washroom</label><input id="cWash" type="number" min="0" max="20" step="1" placeholder="0–20"></div>
@@ -449,11 +416,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
           <div class="field"><label>Land Size (acre) <span class="required-star">*</span></label><input id="cLand" type="number" min="0.01" max="10000" step="0.01" placeholder="e.g. 0.5"><div class="hint-line" id="cLandHint"></div><div class="err" id="errCLand">Required for commercial (0.01–10,000 acre)</div></div>
           <div class="wiz-nav"><button class="b-grey" onclick="wizBack(3)">< Back</button></div>
         </div>
-
         <div class="section-title">Floor Area</div>
         <div class="field full"><label>Floor Area (sqm) <span class="required-star">*</span></label><input id="eFloorArea" type="number" min="1" max="100000" step="0.01" placeholder="e.g. 250"><div class="hint-line" id="floorAreaHint"></div><div class="err" id="errFloorArea">Required (1–100,000 sqm)</div></div>
         <div class="field full" id="resLandWrapper" style="display:none"><label>Land Size (acre) <span class="required-star">*</span></label><input id="rLand" type="number" min="0.01" max="10000" step="0.01" placeholder="e.g. 0.5"><div class="hint-line" id="rLandHint"></div><div class="err" id="errRLand">Required for residential (0.01–10,000 acre)</div></div>
-
         <div class="section-title">Transaction</div>
         <div class="field"><label>Transaction Type</label><select id="eTxType" onchange="onTxTypeChange()"><option>Sale</option><option>Rental</option></select></div>
         <div class="field"><label>Date of Transaction</label><input id="eTxDate" type="date" min="1990-01-01" max="2099-12-31"></div>
@@ -461,12 +426,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
         <div class="field"><label>Interest</label><select id="eInterest"><option value="">— select —</option><option>Freehold</option><option>Leasehold</option><option>Sub-Lease</option><option>Tenancy</option></select></div>
         <div class="field"><label>Title Status</label><select id="eTitleStatus"><option value="">— select —</option><option>Registered</option><option>Unregistered</option><option>In Progress</option><option>Disputed</option></select></div>
         <div class="field"><label>Arms Length Transaction</label><select id="eArms"><option value="">—</option><option>Yes</option><option>No</option></select></div>
-
         <div class="section-title">Pricing</div>
         <div class="full"><div class="fx-banner"><span>💱 FX: <span class="rate" id="fxRate">loading…</span></span><button type="button" class="refresh" onclick="fetchFxRate(true)">Refresh</button></div></div>
         <div class="field"><label>Amount (GHS) <span class="required-star" id="amountStar" style="display:none">*</span></label><input id="eAmount" type="number" min="0" max="100000000000" step="0.01" placeholder="e.g. 152000" oninput="onAmountInput('ghs')"><div class="err" id="errAmount">Required for Sale transactions</div></div>
         <div class="field"><label>Amount (USD)</label><input id="eAmountUsd" type="number" min="0" max="100000000000" step="0.01" placeholder="e.g. 12000" oninput="onAmountInput('usd')"></div>
-
         <div class="section-title">Metadata</div>
         <div class="field full"><label>Brief Description</label><textarea id="eDesc" rows="2" maxlength="1000" placeholder="Max 1000 characters"></textarea></div>
         <div class="field"><label>Source of Data</label><select id="eSource"><option value="">— select —</option><option>Lands Commission</option><option>Valuation Firm</option><option>Valuer</option><option>Real Estate Broker</option><option>Listing Portal</option></select></div>
@@ -484,6 +447,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#111}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+/* CONSTANTS */
 const LS_KEY = 'gh_market_v1';
 const LS_LOCS = 'gh_locs_v1';
 const LS_FX = 'gh_fx_v1';
@@ -498,42 +462,8 @@ let fxRates = JSON.parse(localStorage.getItem(LS_FX) || 'null') || {...FX_DEFAUL
 let suppressAmountSync = false;
 
 const GH_LOCS = {
-  "Greater Accra": {
-    "Accra": {
-      "Kanda":{"Kanda Highway":[5.587,-0.178],"Kanda Estate Road":[5.585,-0.176]},
-      "Osu":{"Oxford Street":[5.557,-0.182],"Ring Road East":[5.560,-0.175]},
-      "East Legon":{"Lagos Avenue":[5.633,-0.158],"Boundary Road":[5.635,-0.155]},
-      "West Legon":{"Westland Boulevard":[5.635,-0.190]},
-      "Madina":{"Madina Market Road":[5.683,-0.166]},
-      "Spintex":{"Spintex Road":[5.620,-0.120]},
-      "Cantonments":{"Cantonments Road":[5.575,-0.185]},
-      "Airport Residential Area":{"Airport Road":[5.600,-0.180]},
-      "Dansoman":{"Dansoman Road":[5.545,-0.262]},
-      "Achimota":{"Mile 7 Road":[5.620,-0.230]},
-      "Legon":{"University Avenue":[5.650,-0.187]},
-      "Adabraka":{"Ring Road":[5.560,-0.205]},
-      "Haatso":{"Haatso Road":[5.650,-0.215]},
-      "Dome":{"Dome Road":[5.665,-0.235]}
-    },
-    "Achimota":{"Achimota Central":{"Mile 7 Road":[5.620,-0.230]}},
-    "Amasaman":{"Amasaman Central":{"Amasaman Main Road":[5.700,-0.300]}},
-    "Kasoa":{"Kasoa Central":{"Kasoa Main Road":[5.535,-0.420]}},
-    "Tema":{"Tema Central":{"Tema Harbour Road":[5.666,-0.016]}}
-  },
-  "Ashanti": {
-    "Kumasi": {
-      "Adum":{"Adum Main Street":[6.688,-1.624],"Prempeh II Street":[6.690,-1.622]},
-      "Asokwa":{"Asokwa Road":[6.670,-1.610]},
-      "KNUST Area":{"University Road":[6.674,-1.571]},
-      "Ejisu":{"Ejisu Main Road":[6.730,-1.360]},
-      "Santasi":{"Santasi Road":[6.660,-1.640]},
-      "Kwadaso":{"Kwadaso Road":[6.690,-1.660]},
-      "Tafo":{"Tafo Road":[6.720,-1.610]},
-      "Suame":{"Suame Road":[6.710,-1.640]}
-    },
-    "Kumawu":{"Kumawu Central":{"Kumawu Road":[6.950,-1.450]}},
-    "Obuasi":{"Obuasi Central":{"Obuasi Main Road":[6.200,-1.680]}}
-  },
+  "Greater Accra": {"Accra":{"Kanda":{"Kanda Highway":[5.587,-0.178],"Kanda Estate Road":[5.585,-0.176]},"Osu":{"Oxford Street":[5.557,-0.182],"Ring Road East":[5.560,-0.175]},"East Legon":{"Lagos Avenue":[5.633,-0.158],"Boundary Road":[5.635,-0.155]},"West Legon":{"Westland Boulevard":[5.635,-0.190]},"Madina":{"Madina Market Road":[5.683,-0.166]},"Spintex":{"Spintex Road":[5.620,-0.120]},"Cantonments":{"Cantonments Road":[5.575,-0.185]},"Airport Residential Area":{"Airport Road":[5.600,-0.180]},"Dansoman":{"Dansoman Road":[5.545,-0.262]},"Achimota":{"Mile 7 Road":[5.620,-0.230]},"Legon":{"University Avenue":[5.650,-0.187]},"Adabraka":{"Ring Road":[5.560,-0.205]},"Haatso":{"Haatso Road":[5.650,-0.215]},"Dome":{"Dome Road":[5.665,-0.235]}},"Achimota":{"Achimota Central":{"Mile 7 Road":[5.620,-0.230]}},"Amasaman":{"Amasaman Central":{"Amasaman Main Road":[5.700,-0.300]}},"Kasoa":{"Kasoa Central":{"Kasoa Main Road":[5.535,-0.420]}},"Tema":{"Tema Central":{"Tema Harbour Road":[5.666,-0.016]}}},
+  "Ashanti": {"Kumasi":{"Adum":{"Adum Main Street":[6.688,-1.624],"Prempeh II Street":[6.690,-1.622]},"Asokwa":{"Asokwa Road":[6.670,-1.610]},"KNUST Area":{"University Road":[6.674,-1.571]},"Ejisu":{"Ejisu Main Road":[6.730,-1.360]},"Santasi":{"Santasi Road":[6.660,-1.640]},"Kwadaso":{"Kwadaso Road":[6.690,-1.660]},"Tafo":{"Tafo Road":[6.720,-1.610]},"Suame":{"Suame Road":[6.710,-1.640]}},"Kumawu":{"Kumawu Central":{"Kumawu Road":[6.950,-1.450]}},"Obuasi":{"Obuasi Central":{"Obuasi Main Road":[6.200,-1.680]}}},
   "Western": {"Takoradi":{"Market Circle":{"Market Circle Road":[4.895,-1.760]},"Anaji":{"Anaji Road":[4.920,-1.780]}},"Sekondi":{"Sekondi Central":{"Sekondi Road":[4.930,-1.700]}}},
   "Central": {"Cape Coast":{"Cape Coast Central":{"Castle Road":[5.105,-1.245]}},"Winneba":{"Winneba Central":{"Winneba Road":[5.350,-0.630]}}},
   "Eastern": {"Koforidua":{"Koforidua Central":{"Koforidua Road":[6.095,-0.260]}},"Nsawam":{"Nsawam Central":{"Nsawam Road":[5.800,-0.350]}}},
@@ -558,8 +488,80 @@ let currentId = null;
 let pendingPin = null;
 let currentType = '';
 let currentStep = 1;
+let undoStack = [];
+const MAX_UNDO = 40;
 
-/* ---- MENU ---- */
+/* UNDO */
+function getEditorSnapshot(){
+  if(!document.getElementById('editor').classList.contains('open')) return null;
+  const snap = { currentType, currentStep, editId: document.getElementById('editor').dataset.editId||'' };
+  document.querySelectorAll('#editor input, #editor select, #editor textarea').forEach(el=>{
+    if(el.type === 'radio') return;
+    if(el.id) snap[el.id] = el.value;
+  });
+  snap.radioType = document.querySelector('input[name=ptype]:checked')?.value || '';
+  return snap;
+}
+function restoreEditorSnapshot(s){
+  if(!s) return;
+  currentType = s.currentType; currentStep = s.currentStep;
+  document.getElementById('editor').dataset.editId = s.editId || '';
+  for(const k in s){
+    if(k === 'currentType' || k === 'currentStep' || k === 'editId' || k === 'radioType') continue;
+    const el = document.getElementById(k);
+    if(el && el.value !== undefined) el.value = s[k];
+  }
+  document.querySelectorAll('input[name=ptype]').forEach(r=>r.checked = (r.value === s.radioType));
+  if(s.currentType) pickType(s.currentType);
+  showStep(s.currentStep || 1);
+}
+function pushUndo(label){
+  undoStack.push({
+    label: label || 'change',
+    props: JSON.parse(JSON.stringify(props)),
+    filters: {...filters},
+    editor: getEditorSnapshot(),
+    searchBox: document.getElementById('searchBox').value,
+    t: Date.now()
+  });
+  if(undoStack.length > MAX_UNDO) undoStack.shift();
+}
+function undoLast(){
+  if(!undoStack.length){ chatReply("Nothing to undo", 'info'); return false; }
+  const s = undoStack.pop();
+  props = s.props;
+  filters = s.filters;
+  document.getElementById('searchBox').value = s.searchBox || '';
+  save();
+  refresh();
+  if(s.editor && document.getElementById('editor').classList.contains('open')){
+    restoreEditorSnapshot(s.editor);
+  }
+  chatReply("Undid " + s.label, 'success');
+  return true;
+}
+// Push snapshot when moving between fields in the editor (one per field, not per keystroke)
+let lastFocusedFieldId = null;
+document.getElementById('editor').addEventListener('focusin', e=>{
+  if(!e.target.matches('input, select, textarea')) return;
+  if(e.target.type === 'radio') return;
+  if(e.target.id && e.target.id !== lastFocusedFieldId){
+    pushUndo('edit');
+    lastFocusedFieldId = e.target.id;
+    // highlight focused field while dictation is on
+    document.querySelectorAll('.field').forEach(f=>f.classList.remove('dictating'));
+    const parent = e.target.closest('.field');
+    if(parent) parent.classList.add('dictating');
+  }
+});
+document.getElementById('editor').addEventListener('focusout', e=>{
+  setTimeout(()=>{
+    const parent = e.target.closest('.field');
+    if(parent) parent.classList.remove('dictating');
+  }, 100);
+});
+
+/* MENU */
 function toggleMenu(e){ if(e) e.stopPropagation(); document.getElementById('menuPanel').classList.toggle('open'); }
 function closeMenu(){ document.getElementById('menuPanel').classList.remove('open'); }
 function openMenuFromFab(e){
@@ -572,9 +574,17 @@ document.addEventListener('click', e=>{
   if(!e.target.closest('#menuPanel') && !e.target.closest('#menuBtn') && !e.target.closest('#fabMenuBtn')) closeMenu();
   if(!e.target.closest('.field')) document.querySelectorAll('.sugg').forEach(s=>s.classList.remove('show'));
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMenu(); });
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeMenu();
+  if((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey){
+    const overlayOpen = document.querySelector('.overlay.open');
+    if(overlayOpen) return;
+    e.preventDefault();
+    undoLast();
+  }
+});
 
-/* ---- STORAGE ---- */
+/* STORAGE */
 function load(){
   try{ props = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }catch(e){ props = []; }
   if(!props.length) seed();
@@ -590,7 +600,7 @@ function seed(){
   save();
 }
 
-/* ---- FX ---- */
+/* FX */
 async function fetchFxRate(force){
   const rateEl = document.getElementById('fxRate');
   if(rateEl) rateEl.textContent = 'loading…';
@@ -601,10 +611,7 @@ async function fetchFxRate(force){
     const tryFind = (obj) => {
       if(!obj) return null;
       if(typeof obj.USD === 'number') return obj.USD;
-      if(Array.isArray(obj)) {
-        const usd = obj.find(o => (o.currency||o.Currency||'').toUpperCase()==='USD');
-        if(usd) return usd.rate ?? usd.Rate ?? usd.buy ?? usd.Buy;
-      }
+      if(Array.isArray(obj)) { const usd = obj.find(o => (o.currency||o.Currency||'').toUpperCase()==='USD'); if(usd) return usd.rate ?? usd.Rate ?? usd.buy ?? usd.Buy; }
       return null;
     };
     let candidate = tryFind(data?.data?.rates) ?? tryFind(data?.rates) ?? tryFind(data?.data) ?? tryFind(data?.Rates) ?? tryFind(data);
@@ -613,11 +620,11 @@ async function fetchFxRate(force){
     fxRates = { ...fxRates, USD: ghsToUsd, fetchedAt: new Date().toISOString(), source:'live' };
     localStorage.setItem(LS_FX, JSON.stringify(fxRates));
     updateFxBanner();
-    if(force) toast('FX rate updated');
+    if(force) chatReply('FX rate updated', 'success');
   }catch(e){
     console.warn('FX fetch failed', e);
     if(rateEl) rateEl.textContent = `${fxRates.USD.toFixed(5)} USD/GHS (offline)`;
-    if(force) toast('FX fetch failed — using cached rate');
+    if(force) chatReply('FX fetch failed — using cached rate', 'warn');
   }
 }
 function updateFxBanner(){
@@ -641,7 +648,39 @@ function onAmountInput(which){
   suppressAmountSync = false;
 }
 
-/* ---- VOICE COMMANDS ---- */
+/* CHAT */
+const ACKS = ['Got it', 'Okay', 'Done', 'Sure thing', 'On it', 'Noted', 'Alright'];
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+const chatLog = () => document.getElementById('chatLog');
+function chatReply(text, kind){
+  const log = chatLog();
+  if(!log) return;
+  log.classList.add('active');
+  const msg = document.createElement('div');
+  msg.className = 'chat-msg bot ' + (kind || '');
+  msg.textContent = text;
+  log.appendChild(msg);
+  while(log.children.length > 6) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+  speak(text);
+  clearTimeout(log._hideTimer);
+  log._hideTimer = setTimeout(()=>{
+    if(!listening) log.classList.remove('active');
+  }, 12000);
+}
+function chatUser(text){
+  const log = chatLog();
+  if(!log) return;
+  log.classList.add('active');
+  const msg = document.createElement('div');
+  msg.className = 'chat-msg user';
+  msg.textContent = '“' + text + '”';
+  log.appendChild(msg);
+  while(log.children.length > 6) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+
+/* VOICE */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let listening = false;
@@ -662,18 +701,11 @@ function initVoice(){
   recognition.lang = 'en-GB';
   recognition.onstart = () => { listening = true; updateMicUI(); };
   recognition.onend = () => {
-    if(listening){ try{ recognition.start(); }catch(e){} }
-    else updateMicUI();
+    if(listening){ try{ recognition.start(); }catch(e){} } else updateMicUI();
   };
   recognition.onerror = (e) => {
     if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
-      listening = false;
-      updateMicUI();
-      toast('Microphone access denied');
-    } else if(e.error === 'no-speech'){
-      // silent — will restart via onend
-    } else {
-      console.warn('Voice error:', e.error);
+      listening = false; updateMicUI(); toast('Microphone access denied');
     }
   };
   recognition.onresult = (e) => {
@@ -686,8 +718,8 @@ function initVoice(){
     const heardEl = document.getElementById('voiceHeard');
     if(heardEl) heardEl.textContent = (finalText || interim).trim() || '…';
     if(finalText.trim()){
-      if(Date.now() - lastSpokeTime < 1500) return;
-      const norm = finalText.trim().toLowerCase().replace(/[.,!?]/g,'');
+      if(Date.now() - lastSpokeTime < 1200) return;
+      const norm = finalText.trim().toLowerCase().replace(/[.,!?]$/,'');
       if(!norm) return;
       if(lastSpokenText && (norm.includes(lastSpokenText) || lastSpokenText.includes(norm))) return;
       processVoiceCommand(norm);
@@ -702,134 +734,367 @@ function updateMicUI(){
   btn.classList.toggle('voice-active', listening);
   if(status) status.classList.toggle('active', listening);
   if(label) label.textContent = listening ? 'Listening… (tap to stop)' : 'Voice Command';
-  if(!listening && document.getElementById('voiceHeard')) document.getElementById('voiceHeard').textContent = '…';
+  if(!listening) chatLog().classList.remove('active');
 }
 function toggleVoice(){
   if(!SR){ toast('Voice not supported in this browser'); return; }
   if(listening){
     listening = false;
     try{ recognition.stop(); }catch(e){}
-    updateMicUI();
-    speak('Voice off');
-    return;
+    updateMicUI(); chatReply('Voice off', 'info'); return;
   }
   listening = true;
-  try{ recognition.start(); }
-  catch(e){ console.warn(e); }
+  try{ recognition.start(); }catch(e){ console.warn(e); }
   updateMicUI();
-  speak('Listening');
+  chatReply("Listening. Try 'add property', 'help', or just speak a value into a field.", 'info');
 }
 function speak(text){
   if(!voiceOutputEnabled || !window.speechSynthesis) return;
-  lastSpokenText = String(text).toLowerCase();
+  lastSpokenText = String(text).toLowerCase().replace(/[.,!?]/g,'');
   lastSpokeTime = Date.now();
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-GB';
-  u.rate = 1.05;
-  u.volume = 0.9;
+  u.lang = 'en-GB'; u.rate = 1.05; u.volume = 0.9;
   u.onend = () => { lastSpokeTime = Date.now(); };
   window.speechSynthesis.speak(u);
 }
+
+/* NLU HELPERS */
+const NUM_WORDS = {
+  'zero':0,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,
+  'ten':10,'eleven':11,'twelve':12,'thirteen':13,'fourteen':14,'fifteen':15,'sixteen':16,
+  'seventeen':17,'eighteen':18,'nineteen':19,'twenty':20,'thirty':30,'forty':40,'fifty':50,
+  'sixty':60,'seventy':70,'eighty':80,'ninety':90,'hundred':100,'thousand':1000
+};
+function wordsToNum(s){
+  s = s.trim(); if(!s) return null;
+  const words = s.split(/\s+/);
+  let total = 0, current = 0, any = false;
+  for(const w of words){
+    if(NUM_WORDS[w] !== undefined){
+      any = true; const v = NUM_WORDS[w];
+      if(v === 100) current = (current || 1) * 100;
+      else if(v === 1000){ total += (current || 1) * 1000; current = 0; }
+      else current += v;
+    }
+  }
+  if(!any) return null;
+  return total + current;
+}
+function extractNumber(text){
+  text = text.toLowerCase().trim();
+  const dm = text.match(/-?\d+(?:\.\d+)?/);
+  if(dm) return parseFloat(dm[0]);
+  const cleaned = text.replace(/-/g, ' ');
+  const ptMatch = cleaned.match(/([a-z\s]+)\s+point\s+([a-z\s]+)/);
+  if(ptMatch){
+    const ip = wordsToNum(ptMatch[1].trim()), fp = wordsToNum(ptMatch[2].trim());
+    if(ip !== null && fp !== null) return parseFloat(ip + '.' + fp);
+  }
+  return wordsToNum(cleaned);
+}
+const MONTHS = {january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,jan:1,feb:2,mar:3,apr:4,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function parseDate(text){
+  text = text.toLowerCase();
+  const m = text.match(/(\d{1,2})?\s*(?:st|nd|rd|th)?\s*([a-z]+)\s*(?:(\d{4}))?/);
+  if(!m) return null;
+  let day = m[1] ? parseInt(m[1]) : 1;
+  const month = MONTHS[m[2]];
+  const year = m[3] ? parseInt(m[3]) : new Date().getFullYear();
+  if(!month) return null;
+  return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+function matchOption(select, text){
+  const opts = [...select.options].map(o=>o.value).filter(Boolean);
+  const t = text.toLowerCase().trim();
+  for(const o of opts){ if(o.toLowerCase() === t) return o; }
+  for(const o of opts){ if(t.includes(o.toLowerCase()) || o.toLowerCase().includes(t)) return o; }
+  return null;
+}
+const FIELD_ALIASES = {
+  'property name':'eName', 'name':'eName',
+  'developer':'eDev',
+  'region':'eRegion',
+  'city':'eCity', 'town':'eCity',
+  'area':'eArea', 'neighbourhood':'eArea', 'neighborhood':'eArea', 'community':'eArea',
+  'street':'eStreet',
+  'ghana post gps':'eGps', 'ghana post':'eGps', 'gps':'eGps',
+  'latitude':'eLat', 'lat':'eLat',
+  'longitude':'eLng', 'lng':'eLng', 'long':'eLng',
+  'floor area':'eFloorArea',
+  'bedrooms':'eBed', 'bedroom':'eBed', 'beds':'eBed', 'bed':'eBed',
+  'bathrooms':'eBath', 'bathroom':'eBath', 'baths':'eBath', 'bath':'eBath',
+  'washrooms':'eWash', 'washroom':'eWash', 'wash':'eWash',
+  'floors':'eFloors', 'floor':'eFloors',
+  'unexpired term':'eTerm', 'term':'eTerm',
+  'amount ghs':'eAmount', 'amount (ghs)':'eAmount', 'amount':'eAmount', 'price':'eAmount',
+  'amount usd':'eAmountUsd', 'usd':'eAmountUsd', 'dollars':'eAmountUsd',
+  'description':'eDesc', 'desc':'eDesc',
+  'source':'eSource', 'source of data':'eSource',
+  'data type':'eDataType',
+  'gps code':'eGps',
+  'date':'eTxDate', 'transaction date':'eTxDate'
+};
+function findFieldTarget(text){
+  const t = text.toLowerCase();
+  const keys = Object.keys(FIELD_ALIASES).sort((a,b)=>b.length-a.length);
+  for(const k of keys){ if(t.includes(k)) return FIELD_ALIASES[k]; }
+  return null;
+}
+
+/* SMART DICTATION */
+function dictateInto(el, text, silent){
+  if(!el) return false;
+  const fire = () => { el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); };
+  if(el.type === 'number'){
+    const num = extractNumber(text);
+    if(num === null){ if(!silent) chatReply("I need a number — try 'four' or 'four point five'", 'warn'); return false; }
+    el.value = num; fire();
+    if(!silent) chatReply(pick(ACKS) + ', set to ' + num);
+    return true;
+  }
+  if(el.tagName === 'SELECT'){
+    const match = matchOption(el, text);
+    if(match){ el.value = match; fire(); if(!silent) chatReply(pick(ACKS) + ', ' + match); return true; }
+    const opts = [...el.options].map(o=>o.textContent).filter(t=>t && t!=='— select —' && t!=='—');
+    if(!silent) chatReply('Options are: ' + opts.join(', '), 'info');
+    return false;
+  }
+  if(el.type === 'date'){
+    const d = parseDate(text);
+    if(d){ el.value = d; fire(); if(!silent) chatReply(pick(ACKS) + ', ' + d); return true; }
+    if(!silent) chatReply("Couldn't parse that date. Try 'second December twenty twenty five'", 'warn');
+    return false;
+  }
+  if(el.id === 'eGps'){
+    let v = text.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let out = '';
+    if(v.length >= 1) out += v.slice(0, 2);
+    if(v.length >= 3) out += '-' + v.slice(2, 5);
+    if(v.length >= 6) out += '-' + v.slice(5, 9);
+    el.value = out; formatGps(el); fire();
+    if(!silent) chatReply(pick(ACKS) + ', ' + out);
+    return true;
+  }
+  // text-like
+  let v = text.trim();
+  if(v.length) v = v.charAt(0).toUpperCase() + v.slice(1);
+  el.value = v; fire();
+  // location auto-cascade
+  if(el.id === 'eArea' || el.id === 'eCity' || el.id === 'eRegion'){ tryLocationCascade(el.id, v); }
+  if(!silent) chatReply(pick(ACKS) + ', ' + (v.length > 40 ? v.slice(0,40)+'…' : v));
+  return true;
+}
+function tryLocationCascade(fieldId, value){
+  const v = value.toLowerCase();
+  if(fieldId === 'eRegion'){
+    for(const r of REGIONS){ if(r.toLowerCase() === v){ document.getElementById('eRegion').value = r; return; } }
+  }
+  if(fieldId === 'eArea'){
+    const region = document.getElementById('eRegion').value;
+    const city = document.getElementById('eCity').value;
+    if(region && city && GH_LOCS[region]?.[city]){
+      for(const a of Object.keys(GH_LOCS[region][city])){
+        if(a.toLowerCase() === v){ document.getElementById('eArea').value = a; return; }
+      }
+    }
+    // try global
+    for(const r of Object.keys(GH_LOCS)){
+      for(const c of Object.keys(GH_LOCS[r])){
+        if(GH_LOCS[r][c][value]){ document.getElementById('eArea').value = value; return; }
+        for(const a of Object.keys(GH_LOCS[r][c])){
+          if(a.toLowerCase() === v){ document.getElementById('eArea').value = a; document.getElementById('eCity').value = c; document.getElementById('eRegion').value = r; return; }
+        }
+      }
+    }
+  }
+}
+function handleLocationDictation(text){
+  const t = text.toLowerCase();
+  let found = { region:'', city:'', area:'' };
+  for(const r of REGIONS){ if(t.includes(r.toLowerCase())){ found.region = r; break; } }
+  if(found.region){
+    const cities = Object.keys(GH_LOCS[found.region] || {});
+    for(const c of cities){ if(t.includes(c.toLowerCase())){ found.city = c; break; } }
+  }
+  if(found.city){
+    const areas = Object.keys(GH_LOCS[found.region][found.city] || {});
+    for(const a of areas){ if(t.includes(a.toLowerCase())){ found.area = a; break; } }
+  }
+  if(!found.region && !found.city && !found.area) return false;
+  if(found.region) document.getElementById('eRegion').value = found.region;
+  if(found.city) document.getElementById('eCity').value = found.city;
+  if(found.area) document.getElementById('eArea').value = found.area;
+  chatReply(pick(ACKS) + ', location set to ' + [found.area,found.city,found.region].filter(Boolean).join(', '));
+  return true;
+}
+function handleBulkDictation(text){
+  let matched = false;
+  const patterns = [
+    [/([\w\s]+?)\s+bedrooms?/, 'eBed'],
+    [/([\w\s]+?)\s+bathrooms?/, 'eBath'],
+    [/([\w\s]+?)\s+washrooms?/, 'eWash'],
+    [/([\w\s]+?)\s+floors?/, 'eFloors'],
+    [/([\w\s]+?)\s+parking/, 'cWash'] // skip parking, no field
+  ];
+  for(const [re, fieldId] of patterns){
+    if(fieldId === 'cWash') continue;
+    const m = text.match(re);
+    if(m && m[1]){
+      const num = extractNumber(m[1].trim());
+      if(num !== null && document.getElementById(fieldId)){
+        document.getElementById(fieldId).value = num;
+        document.getElementById(fieldId).dispatchEvent(new Event('input',{bubbles:true}));
+        matched = true;
+      }
+    }
+  }
+  if(matched){ chatReply(pick(ACKS) + ', updated the counts'); return true; }
+  return false;
+}
+function handleSmartFill(text){
+  const t = text.toLowerCase();
+  let touched = false;
+  const resSubs = ['townhouse','house','apartment','detached','semi-detached','semi detached'];
+  const comSubs = ['office','retail','warehouse','shops','mall'];
+  for(const s of resSubs){
+    if(t.includes(s)){
+      pickType('Residential');
+      const sub = s === 'semi detached' ? 'Semi-Detached' : (s === 'semi-detached' ? 'Semi-Detached' : s.charAt(0).toUpperCase() + s.slice(1));
+      document.getElementById('eResSub').value = sub; onSubTypePick();
+      touched = true; break;
+    }
+  }
+  if(!touched) for(const s of comSubs){
+    if(t.includes(s)){
+      pickType('Commercial');
+      document.getElementById('eComSub').value = s.charAt(0).toUpperCase() + s.slice(1);
+      onSubTypePick();
+      touched = true; break;
+    }
+  }
+  // counts
+  const bedM = t.match(/(\w+(?:\s\w+)?)\s+bedrooms?/);
+  if(bedM){ const n = extractNumber(bedM[1]); if(n !== null){ document.getElementById('eBed').value = n; touched = true; } }
+  const bathM = t.match(/(\w+(?:\s\w+)?)\s+bathrooms?/);
+  if(bathM){ const n = extractNumber(bathM[1]); if(n !== null){ document.getElementById('eBath').value = n; touched = true; } }
+  // location
+  if(handleLocationDictation(text)) touched = true;
+  if(touched) chatReply(pick(ACKS) + ', form filled');
+  return touched;
+}
+function handleTargetedDictation(text){
+  let m;
+  m = text.match(/^set\s+(.+?)\s+to\s+(.+)$/);
+  if(m){ const field = findFieldTarget(m[1]); if(field){ return dictateInto(document.getElementById(field), m[2]); } }
+  m = text.match(/^(?:type|enter|fill|write)\s+(.+?)\s+(?:in|into|for|as)\s+(.+)$/);
+  if(m){ const field = findFieldTarget(m[2]); if(field){ return dictateInto(document.getElementById(field), m[1]); } }
+  m = text.match(/^put\s+(.+?)\s+(?:in|into)\s+(.+)$/);
+  if(m){ const field = findFieldTarget(m[2]); if(field){ return dictateInto(document.getElementById(field), m[1]); } }
+  m = text.match(/^(.+?)\s+(?:is|equals|as)\s+(.+)$/);
+  if(m){ const field = findFieldTarget(m[1]); if(field){ return dictateInto(document.getElementById(field), m[2]); } }
+  return false;
+}
+
+/* VOICE MAIN HANDLER */
 function processVoiceCommand(t){
+  chatUser(t);
   const editorOpen = document.getElementById('editor').classList.contains('open');
   const inspectorOpen = document.getElementById('inspector').classList.contains('open');
   const menuOpen = document.getElementById('menuPanel').classList.contains('open');
 
-  // Help
-  if(/(^|\s)(help|commands|what can i say)($|\s)/.test(t)){
-    speak('Here are the commands'); showVoiceHelp(); return;
+  // 1. Undo (highest priority)
+  if(/^(undo|undo that|undo last|undo last change|go back one|take that back)/.test(t)){ undoLast(); return; }
+
+  // 2. Chat controls
+  if(/^(help|commands|what can i say)$/.test(t) || /what can you do/.test(t)){ chatReply('Opening help'); showVoiceHelp(); return; }
+  if(/^mute$/.test(t) || /stop talking/.test(t)){ voiceOutputEnabled = false; localStorage.setItem(LS_VOICE,'off'); toast('Voice replies muted'); return; }
+  if(/^unmute$/.test(t) || /start talking/.test(t)){ voiceOutputEnabled = true; localStorage.setItem(LS_VOICE,'on'); speak('Voice on'); toast('Voice on'); return; }
+  if(/^(close|close that|dismiss|cancel|exit)$/.test(t)){
+    if(editorOpen){ closeEditor(); chatReply('Editor closed'); return; }
+    if(inspectorOpen){ closeInspector(); chatReply('Closed'); return; }
+    if(menuOpen){ closeMenu(); chatReply('Menu closed'); return; }
+    chatReply("Nothing to close"); return;
   }
-  // Mute / unmute
-  if(/(^|\s)mute$/.test(t) || /stop talking/.test(t)){
-    voiceOutputEnabled = false; localStorage.setItem(LS_VOICE,'off'); toast('Voice replies muted'); return;
+  // Count queries
+  if(/how many properties|count|total number/.test(t)){
+    chatReply(`You have ${props.length} properties. ${getVisible().length} are currently visible.`); return;
   }
-  if(/(^|\s)unmute$/.test(t) || /start talking/.test(t)){
-    voiceOutputEnabled = true; localStorage.setItem(LS_VOICE,'on'); speak('Voice replies on'); toast('Voice replies on'); return;
+  if(/total value|portfolio value|how much (is|are)/.test(t)){
+    const v = getVisible();
+    const ghs = v.reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
+    const usd = v.reduce((s,p)=>s+(parseFloat(p.amountUsd)||0),0);
+    chatReply(`${v.length} properties. Total GHS ${ghs.toLocaleString()}, USD ${usd.toLocaleString()}.`); return;
   }
-  // Close
-  if(/(^|\s)(close|cancel|dismiss|exit|stop)($|\s)/.test(t)){
-    if(editorOpen){ closeEditor(); speak('Closed editor'); return; }
-    if(inspectorOpen){ closeInspector(); speak('Closed'); return; }
-    if(menuOpen){ closeMenu(); speak('Menu closed'); return; }
-    speak('Nothing to close'); return;
-  }
-  // Save
-  if(/^save/.test(t) && editorOpen){ saveEditor(); speak('Saving'); return; }
-  // Wizard nav
+
+  // 3. Editor-specific
   if(editorOpen){
+    if(/^save/.test(t)){ saveEditor(); return; }
     if(/^(next|next step|continue|proceed)/.test(t)){ wizNext(currentStep); return; }
     if(/^(back|previous|go back|back step)/.test(t)){ wizBack(currentStep); return; }
     if(currentStep === 1){
-      if(/\bresidential\b/.test(t)){ pickType('Residential'); speak('Residential'); return; }
-      if(/\bcommercial\b/.test(t)){ pickType('Commercial'); speak('Commercial'); return; }
+      if(/\bresidential\b/.test(t)){ pickType('Residential'); chatReply(pick(ACKS) + ', Residential'); return; }
+      if(/\bcommercial\b/.test(t)){ pickType('Commercial'); chatReply(pick(ACKS) + ', Commercial'); return; }
+    } else if(currentStep === 2){
+      const field = currentType === 'Residential' ? document.getElementById('eResSub') : document.getElementById('eComSub');
+      if(field && dictateInto(field, t, true)){
+        onSubTypePick(); return;
+      }
     }
-  }
-  // Add property
-  if(/\b(add|new|create)\s+(a\s+)?property\b/.test(t)){
-    openEdit(null); speak('Property editor opened'); return;
-  }
-  // Fit all
-  if(/\b(show|fit)\s+(all|everything)\b/.test(t) || /zoom to fit/.test(t)){
-    fitAll(); speak('Showing all properties'); return;
-  }
-  // My location
-  if(/\b(my location|where am i|locate me|find me)\b/.test(t)){
-    useMyLocation(); speak('Finding your location'); return;
-  }
-  // Menu
-  if(/^menu$/.test(t) || /\bopen menu\b/.test(t)){
-    document.getElementById('menuPanel').classList.add('open'); speak('Menu opened'); return;
-  }
-  // Search
-  const searchMatch = t.match(/^(?:search|find|look for|search for)\s+(.+)/);
-  if(searchMatch){
-    document.getElementById('searchBox').value = searchMatch[1];
-    refresh();
-    speak('Searching for ' + searchMatch[1]);
+    // Targeted
+    if(handleTargetedDictation(t)) return;
+    // Smart fill (property type + counts + location together)
+    if(/\b(bedroom|bathroom|washroom|house|apartment|office|retail|mall|warehouse)\b/.test(t) || /\bin\s+\w/.test(t)){
+      if(handleSmartFill(t)) return;
+    }
+    // Bulk counts
+    if(handleBulkDictation(t)) return;
+    // Location phrases
+    if(handleLocationDictation(t)) return;
+    // Focused field dictation
+    const focused = document.activeElement;
+    if(focused && focused.matches('#editor input, #editor select, #editor textarea')){
+      dictateInto(focused, t); return;
+    }
+    // Nothing matched — hint
+    chatReply("I didn't catch that. Focus a field and say the value, or try 'set bedrooms to four'.", 'warn');
     return;
   }
-  // Exports
-  if(/export\s+(kml|my maps)/.test(t)){ exportKML(); speak('Exporting KML'); return; }
-  if(/export\s+(csv|excel)/.test(t)){ exportCSV(); speak('Exporting CSV'); return; }
-  if(/export\s+(geojson|geo json|json)/.test(t)){ exportGeoJSON(); speak('Exporting GeoJSON'); return; }
-  if(/export\s+(kmz)/.test(t)){ exportKMZ(); speak('Exporting KMZ'); return; }
-  if(/(^|\s)print($|\s)/.test(t)){ printMap(); return; }
-  // Filters
-  if(/\b(show|filter)\s+(sale|sales)\b/.test(t) || /\bonly sales\b/.test(t)){
-    filters.tx = filters.tx==='Sale'?null:'Sale'; refresh(); speak('Showing sale properties'); return;
-  }
-  if(/\b(show|filter)\s+(rental|rentals|rent)\b/.test(t) || /\bonly rentals\b/.test(t)){
-    filters.tx = filters.tx==='Rental'?null:'Rental'; refresh(); speak('Showing rental properties'); return;
-  }
-  if(/\bshow residential\b/.test(t)){ filters.type = filters.type==='Residential'?null:'Residential'; refresh(); speak('Showing residential'); return; }
-  if(/\bshow commercial\b/.test(t)){ filters.type = filters.type==='Commercial'?null:'Commercial'; refresh(); speak('Showing commercial'); return; }
-  // Regions
-  for(const r of REGIONS){
-    if(t.includes(r.toLowerCase())){
-      filters.region = filters.region===r?null:r; refresh();
-      speak(`Showing ${r}`); return;
-    }
-  }
-  // Clear filters
-  if(/(clear|reset)\s+filter/.test(t)){
-    filters = { tx:null, region:null, type:null };
-    document.getElementById('searchBox').value = '';
-    refresh(); speak('Filters cleared'); return;
-  }
-  // Zoom
-  if(/(^|\s)zoom in$/.test(t)){ map.zoomIn(); return; }
-  if(/(^|\s)zoom out$/.test(t)){ map.zoomOut(); return; }
 
-  // Not understood
-  speak('Sorry, I did not understand');
-  const heardEl = document.getElementById('voiceHeard');
-  if(heardEl) heardEl.textContent = 'Not understood: "' + t + '" — say "help"';
+  // 4. Global commands
+  if(/\b(add|new|create|make)\s+(a\s+)?(new\s+)?(property|listing)\b/.test(t) || /^add property$/.test(t)){ openEdit(null); chatReply('Opening property editor'); return; }
+  if(/^menu$/.test(t) || /\bopen menu\b/.test(t)){ document.getElementById('menuPanel').classList.add('open'); chatReply('Menu opened'); return; }
+  if(/\b(show|fit)\s+(all|everything)\b/.test(t) || /zoom to fit/.test(t)){ fitAll(); chatReply(pick(ACKS) + ', showing all'); return; }
+  if(/\b(my location|where am i|locate me|find me)\b/.test(t)){ useMyLocation(); chatReply('Finding your location'); return; }
+  if(/^(zoom in)$/.test(t)){ map.zoomIn(); return; }
+  if(/^(zoom out)$/.test(t)){ map.zoomOut(); return; }
+
+  // Filters
+  if(/\b(show|filter|just)\s+(sale|sales)\b/.test(t) || /\bonly sales\b/.test(t)){ pushUndo('filter'); filters.tx = filters.tx==='Sale'?null:'Sale'; refresh(); chatReply(pick(ACKS) + ', showing sale properties'); return; }
+  if(/\b(show|filter|just)\s+(rental|rentals|rent)\b/.test(t) || /\bonly rentals\b/.test(t)){ pushUndo('filter'); filters.tx = filters.tx==='Rental'?null:'Rental'; refresh(); chatReply(pick(ACKS) + ', showing rentals'); return; }
+  if(/\bshow residential\b/.test(t)){ pushUndo('filter'); filters.type = filters.type==='Residential'?null:'Residential'; refresh(); chatReply(pick(ACKS) + ', showing residential'); return; }
+  if(/\bshow commercial\b/.test(t)){ pushUndo('filter'); filters.type = filters.type==='Commercial'?null:'Commercial'; refresh(); chatReply(pick(ACKS) + ', showing commercial'); return; }
+  for(const r of REGIONS){ if(t.includes(r.toLowerCase())){ pushUndo('filter'); filters.region = filters.region===r?null:r; refresh(); chatReply(pick(ACKS) + ', showing ' + r); return; } }
+  if(/(clear|reset)\s+filter/.test(t)){ pushUndo('filter'); filters = {tx:null,region:null,type:null}; document.getElementById('searchBox').value=''; refresh(); chatReply('Filters cleared'); return; }
+
+  // Search
+  const sm = t.match(/^(?:search|find|look for|search for)\s+(.+)/);
+  if(sm){ pushUndo('search'); document.getElementById('searchBox').value = sm[1]; refresh(); chatReply(pick(ACKS) + ', searching for ' + sm[1]); return; }
+
+  // Exports
+  if(/export\s+(kml|my maps)/.test(t)){ exportKML(); chatReply('Exporting KML'); return; }
+  if(/export\s+(csv|excel)/.test(t)){ exportCSV(); chatReply('Exporting CSV'); return; }
+  if(/export\s+(geojson|geo json)/.test(t)){ exportGeoJSON(); chatReply('Exporting GeoJSON'); return; }
+  if(/export\s+(kmz)/.test(t)){ exportKMZ(); chatReply('Exporting KMZ'); return; }
+  if(/^(print|print map)$/.test(t)){ printMap(); return; }
+
+  // 5. Not understood
+  chatReply("Sorry, I didn't catch that. Say 'help' to see what I can do.", 'warn');
 }
 function showVoiceHelp(){ document.getElementById('voiceHelp').classList.add('open'); }
 function closeVoiceHelp(){ document.getElementById('voiceHelp').classList.remove('open'); }
 
-/* ---- MAP ---- */
+/* MAP */
 function initMap(){
   map = L.map('map').setView([5.6037,-0.1870], 11);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(map);
@@ -871,7 +1136,7 @@ function useMyLocation(){
   }, ()=>toast('Could not get location'));
 }
 
-/* ---- FILTERS ---- */
+/* FILTERS */
 function getVisible(){
   const q = document.getElementById('searchBox').value.toLowerCase().trim();
   return props.filter(p=>{
@@ -921,14 +1186,11 @@ function renderStats(visible){
   if(filters.type) parts.push(`Category: ${filters.type}`);
   document.getElementById('filterInfo').textContent = parts.join(' · ');
 }
-function toggleTx(tx){ filters.tx = filters.tx===tx?null:tx; refresh(); }
-function toggleRegion(r){ filters.region = filters.region===r?null:r; refresh(); }
+function toggleTx(tx){ pushUndo('filter'); filters.tx = filters.tx===tx?null:tx; refresh(); }
+function toggleRegion(r){ pushUndo('filter'); filters.region = filters.region===r?null:r; refresh(); }
 
-/* ---- INSPECTOR ---- */
-function fmtLand(p){
-  if(p.land==null) return null;
-  return `${p.land} acre (${p.landSqm? Number(p.landSqm).toFixed(2)+' sqm' : ''})`.trim();
-}
+/* INSPECTOR */
+function fmtLand(p){ if(p.land==null) return null; return `${p.land} acre (${p.landSqm? Number(p.landSqm).toFixed(2)+' sqm' : ''})`.trim(); }
 function fmtFloorArea(p){ return p.floorArea!=null ? `${p.floorArea} sqm` : null; }
 function fmtTerm(p){ return p.term!=null ? `${p.term} ${p.termUnit||'years'}` : null; }
 function openInspector(id){
@@ -967,132 +1229,39 @@ function editCurrent(){ const p=props.find(x=>x.id===currentId); if(p){closeInsp
 function externalCurrent(){ const p=props.find(x=>x.id===currentId); if(p&&p.lat!=null) window.open(`https://www.google.com/maps?q=${p.lat},${p.lng}`,'_blank'); }
 function deleteCurrent(){
   if(!currentId||!confirm('Delete this property?')) return;
-  props=props.filter(p=>p.id!==currentId); save(); closeInspector(); refresh(); toast('Deleted');
+  pushUndo('delete');
+  props=props.filter(p=>p.id!==currentId); save(); closeInspector(); refresh(); chatReply('Deleted', 'success');
 }
 
-/* ---- AUTOCOMPLETE ---- */
-const PREFIX_LOOKUP = {
-  'acc':['Accra','Achimota'],'kum':['Kumasi','Kumawu'],'leg':['Legon','East Legon','West Legon'],
-  'kan':['Kanda'],'osu':['Osu'],'mad':['Madina'],'spin':['Spintex'],'tem':['Tema'],
-  'ash':['Ashanti','Ashalaja','Asokwa'],'tak':['Takoradi','Tarkwa'],'cap':['Cape Coast'],'kof':['Koforidua']
-};
-function getLocs(){
-  try{ const s = localStorage.getItem(LS_LOCS); if(s) return mergeLocs(JSON.parse(s)); }catch(e){}
-  localStorage.setItem(LS_LOCS, JSON.stringify({}));
-  return JSON.parse(JSON.stringify(GH_LOCS));
-}
-function mergeLocs(user){
-  const base = JSON.parse(JSON.stringify(GH_LOCS));
-  for(const r in user){ base[r]=base[r]||{}; for(const c in user[r]){ base[r][c]=base[r][c]||{}; for(const a in user[r][c]){ base[r][c][a]=Object.assign({},base[r][c][a]||{},user[r][c][a]); } } }
-  return base;
-}
-function addUserLoc(region, city, area, street, lat, lng){
-  const u = JSON.parse(localStorage.getItem(LS_LOCS)||'{}');
-  u[region]=u[region]||{}; u[region][city]=u[region][city]||{}; u[region][city][area]=u[region][city][area]||{};
-  if(street) u[region][city][area][street]=[lat??null,lng??null];
-  localStorage.setItem(LS_LOCS, JSON.stringify(u));
-}
+/* AUTOCOMPLETE */
+const PREFIX_LOOKUP = {'acc':['Accra','Achimota'],'kum':['Kumasi','Kumawu'],'leg':['Legon','East Legon','West Legon'],'kan':['Kanda'],'osu':['Osu'],'mad':['Madina'],'spin':['Spintex'],'tem':['Tema'],'ash':['Ashanti','Ashalaja','Asokwa'],'tak':['Takoradi','Tarkwa'],'cap':['Cape Coast'],'kof':['Koforidua']};
+function getLocs(){ try{ const s = localStorage.getItem(LS_LOCS); if(s) return mergeLocs(JSON.parse(s)); }catch(e){} localStorage.setItem(LS_LOCS, JSON.stringify({})); return JSON.parse(JSON.stringify(GH_LOCS)); }
+function mergeLocs(user){ const base = JSON.parse(JSON.stringify(GH_LOCS)); for(const r in user){ base[r]=base[r]||{}; for(const c in user[r]){ base[r][c]=base[r][c]||{}; for(const a in user[r][c]){ base[r][c][a]=Object.assign({},base[r][c][a]||{},user[r][c][a]); } } } return base; }
+function addUserLoc(region, city, area, street, lat, lng){ const u = JSON.parse(localStorage.getItem(LS_LOCS)||'{}'); u[region]=u[region]||{}; u[region][city]=u[region][city]||{}; u[region][city][area]=u[region][city][area]||{}; if(street) u[region][city][area][street]=[lat??null,lng??null]; localStorage.setItem(LS_LOCS, JSON.stringify(u)); }
 function showSugg(boxId, items, onPick, addLabel){
-  const box = document.getElementById(boxId);
-  box.innerHTML='';
+  const box = document.getElementById(boxId); box.innerHTML='';
   if(!items.length && !addLabel){ box.classList.remove('show'); return; }
-  items.slice(0,15).forEach(it=>{
-    const d=document.createElement('div'); d.textContent=it;
-    d.onclick=()=>{ onPick(it); box.classList.remove('show'); };
-    box.appendChild(d);
-  });
-  if(addLabel){
-    const d=document.createElement('div'); d.className='add-new'; d.textContent=addLabel;
-    d.onclick=()=>{ const v=prompt('Enter new name:'); if(v&&v.trim()){ onPick(v.trim(),true); box.classList.remove('show'); } };
-    box.appendChild(d);
-  }
+  items.slice(0,15).forEach(it=>{ const d=document.createElement('div'); d.textContent=it; d.onclick=()=>{ onPick(it); box.classList.remove('show'); }; box.appendChild(d); });
+  if(addLabel){ const d=document.createElement('div'); d.className='add-new'; d.textContent=addLabel; d.onclick=()=>{ const v=prompt('Enter new name:'); if(v&&v.trim()){ onPick(v.trim(),true); box.classList.remove('show'); } }; box.appendChild(d); }
   box.classList.add('show');
 }
 function fuzzyMatch(list, q){
   if(!q) return list.slice(0,15);
-  const ql = q.toLowerCase();
-  const prefixHits = new Set();
+  const ql = q.toLowerCase(); const prefixHits = new Set();
   for(const k in PREFIX_LOOKUP){ if(k.startsWith(ql)) PREFIX_LOOKUP[k].forEach(v=>prefixHits.add(v)); }
-  const scored = list.map(item=>{
-    const il = item.toLowerCase();
-    let score = 0;
-    if(il === ql) score = 100;
-    else if(il.startsWith(ql)) score = 80;
-    else if(il.includes(ql)) score = 50;
-    if(prefixHits.has(item)) score += 30;
-    return {item, score};
-  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const scored = list.map(item=>{ const il = item.toLowerCase(); let score = 0; if(il === ql) score = 100; else if(il.startsWith(ql)) score = 80; else if(il.includes(ql)) score = 50; if(prefixHits.has(item)) score += 30; return {item, score}; }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   return scored.map(x=>x.item);
 }
-function suggestRegion(input){
-  const q = input.value.trim();
-  showSugg('suggRegion', fuzzyMatch(REGIONS, q), v=>{ input.value=v; onRegionPicked(v); });
-}
-function onRegionPicked(r){
-  const cur = document.getElementById('eRegion').value;
-  if(cur !== r){ document.getElementById('eCity').value=''; document.getElementById('eArea').value=''; document.getElementById('eStreet').value=''; }
-}
-function suggestCity(input){
-  const q = input.value.trim();
-  const region = document.getElementById('eRegion').value.trim();
-  let cities = [];
-  if(region && GH_LOCS[region]) cities = Object.keys(GH_LOCS[region]);
-  else cities = Object.values(GH_LOCS).flatMap(r=>Object.keys(r));
-  showSugg('suggCity', fuzzyMatch([...new Set(cities)], q), (v,isNew)=>{
-    input.value = v;
-    if(isNew && region){ addUserLoc(region, v, '_new_', '', null, null); }
-    onCityPicked(v);
-  }, q.length>=1?'+ Add New Town':'');
-}
-function onCityPicked(c){
-  const cur=document.getElementById('eCity').value;
-  if(cur!==c){ document.getElementById('eArea').value=''; document.getElementById('eStreet').value=''; }
-}
-function suggestArea(input){
-  const q = input.value.trim();
-  const region = document.getElementById('eRegion').value.trim();
-  const city = document.getElementById('eCity').value.trim();
-  let areas = [];
-  if(region && city && GH_LOCS[region]?.[city]) areas = Object.keys(GH_LOCS[region][city]);
-  else if(region && GH_LOCS[region]) areas = Object.values(GH_LOCS[region]).flatMap(c=>Object.keys(c));
-  showSugg('suggArea', fuzzyMatch(areas, q), (v,isNew)=>{
-    input.value = v;
-    if(isNew && region && city){ addUserLoc(region, city, v, '', null, null); }
-    onAreaPicked(v);
-  }, q.length>=1?'+ Add New Area':'');
-}
-function onAreaPicked(a){
-  const region = document.getElementById('eRegion').value.trim();
-  const city = document.getElementById('eCity').value.trim();
-  const cur = document.getElementById('eArea').value;
-  if(cur!==a) document.getElementById('eStreet').value='';
-  if(region && city && GH_LOCS[region]?.[city]?.[a]){
-    const first = Object.values(GH_LOCS[region][city][a]).find(v=>v&&v[0]!=null);
-    if(first){ document.getElementById('eLat').value = first[0].toFixed(6); document.getElementById('eLng').value = first[1].toFixed(6); }
-  }
-}
-function suggestStreet(input){
-  const q = input.value.trim();
-  const region = document.getElementById('eRegion').value.trim();
-  const city = document.getElementById('eCity').value.trim();
-  const area = document.getElementById('eArea').value.trim();
-  let streets = [];
-  if(region && city && area && GH_LOCS[region]?.[city]?.[area]) streets = Object.keys(GH_LOCS[region][city][area]).filter(s=>s!=='_new_');
-  showSugg('suggStreet', fuzzyMatch(streets, q), (v,isNew)=>{
-    input.value = v;
-    if(isNew && region && city && area){ addUserLoc(region, city, area, v, null, null); }
-    onStreetPicked(v);
-  }, q.length>=1?'+ Add New Street':'');
-}
-function onStreetPicked(s){
-  const region = document.getElementById('eRegion').value.trim();
-  const city = document.getElementById('eCity').value.trim();
-  const area = document.getElementById('eArea').value.trim();
-  const coords = GH_LOCS[region]?.[city]?.[area]?.[s];
-  if(coords && coords[0]!=null){ document.getElementById('eLat').value = coords[0].toFixed(6); document.getElementById('eLng').value = coords[1].toFixed(6); }
-}
+function suggestRegion(input){ const q = input.value.trim(); showSugg('suggRegion', fuzzyMatch(REGIONS, q), v=>{ input.value=v; onRegionPicked(v); }); }
+function onRegionPicked(r){ const cur = document.getElementById('eRegion').value; if(cur !== r){ document.getElementById('eCity').value=''; document.getElementById('eArea').value=''; document.getElementById('eStreet').value=''; } }
+function suggestCity(input){ const q = input.value.trim(); const region = document.getElementById('eRegion').value.trim(); let cities = []; if(region && GH_LOCS[region]) cities = Object.keys(GH_LOCS[region]); else cities = Object.values(GH_LOCS).flatMap(r=>Object.keys(r)); showSugg('suggCity', fuzzyMatch([...new Set(cities)], q), (v,isNew)=>{ input.value = v; if(isNew && region){ addUserLoc(region, v, '_new_', '', null, null); } onCityPicked(v); }, q.length>=1?'+ Add New Town':''); }
+function onCityPicked(c){ const cur=document.getElementById('eCity').value; if(cur!==c){ document.getElementById('eArea').value=''; document.getElementById('eStreet').value=''; } }
+function suggestArea(input){ const q = input.value.trim(); const region = document.getElementById('eRegion').value.trim(); const city = document.getElementById('eCity').value.trim(); let areas = []; if(region && city && GH_LOCS[region]?.[city]) areas = Object.keys(GH_LOCS[region][city]); else if(region && GH_LOCS[region]) areas = Object.values(GH_LOCS[region]).flatMap(c=>Object.keys(c)); showSugg('suggArea', fuzzyMatch(areas, q), (v,isNew)=>{ input.value = v; if(isNew && region && city){ addUserLoc(region, city, v, '', null, null); } onAreaPicked(v); }, q.length>=1?'+ Add New Area':''); }
+function onAreaPicked(a){ const region = document.getElementById('eRegion').value.trim(); const city = document.getElementById('eCity').value.trim(); const cur = document.getElementById('eArea').value; if(cur!==a) document.getElementById('eStreet').value=''; if(region && city && GH_LOCS[region]?.[city]?.[a]){ const first = Object.values(GH_LOCS[region][city][a]).find(v=>v&&v[0]!=null); if(first){ document.getElementById('eLat').value = first[0].toFixed(6); document.getElementById('eLng').value = first[1].toFixed(6); } } }
+function suggestStreet(input){ const q = input.value.trim(); const region = document.getElementById('eRegion').value.trim(); const city = document.getElementById('eCity').value.trim(); const area = document.getElementById('eArea').value.trim(); let streets = []; if(region && city && area && GH_LOCS[region]?.[city]?.[area]) streets = Object.keys(GH_LOCS[region][city][area]).filter(s=>s!=='_new_'); showSugg('suggStreet', fuzzyMatch(streets, q), (v,isNew)=>{ input.value = v; if(isNew && region && city && area){ addUserLoc(region, city, area, v, null, null); } onStreetPicked(v); }, q.length>=1?'+ Add New Street':''); }
+function onStreetPicked(s){ const region = document.getElementById('eRegion').value.trim(); const city = document.getElementById('eCity').value.trim(); const area = document.getElementById('eArea').value.trim(); const coords = GH_LOCS[region]?.[city]?.[area]?.[s]; if(coords && coords[0]!=null){ document.getElementById('eLat').value = coords[0].toFixed(6); document.getElementById('eLng').value = coords[1].toFixed(6); } }
 
-/* ---- GPS MASK ---- */
+/* GPS */
 function formatGps(input){
   let v = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   let out = '';
@@ -1106,185 +1275,62 @@ function formatGps(input){
   else { hint.textContent = 'Incomplete — format AA-###-####'; hint.className='hint-line'; }
 }
 
-/* ---- UNIT HINTS ---- */
-function updateFloorHint(){
-  const v = parseFloat(document.getElementById('eFloorArea').value);
-  const hint = document.getElementById('floorAreaHint');
-  if(isNaN(v) || v<=0){ hint.textContent=''; hint.className='hint-line'; return; }
-  hint.textContent = `${v.toFixed(2)} sqm`;
-  hint.className = 'hint-line ok';
-}
-function updateLandHints(){
-  const r = parseFloat(document.getElementById('rLand').value);
-  const rhint = document.getElementById('rLandHint');
-  if(!isNaN(r) && r>0){ rhint.textContent = `${r} acre = ${(r*ACRE_TO_SQM).toFixed(2)} sqm`; rhint.className='hint-line ok'; }
-  else { rhint.textContent=''; rhint.className='hint-line'; }
-  const c = parseFloat(document.getElementById('cLand').value);
-  const chint = document.getElementById('cLandHint');
-  if(!isNaN(c) && c>0){ chint.textContent = `${c} acre = ${(c*ACRE_TO_SQM).toFixed(2)} sqm`; chint.className='hint-line ok'; }
-  else { chint.textContent=''; chint.className='hint-line'; }
-}
-document.addEventListener('input', e=>{
-  if(e.target.id==='eFloorArea') updateFloorHint();
-  if(e.target.id==='rLand' || e.target.id==='cLand') updateLandHints();
-});
+/* UNIT HINTS */
+function updateFloorHint(){ const v = parseFloat(document.getElementById('eFloorArea').value); const hint = document.getElementById('floorAreaHint'); if(isNaN(v) || v<=0){ hint.textContent=''; hint.className='hint-line'; return; } hint.textContent = `${v.toFixed(2)} sqm`; hint.className = 'hint-line ok'; }
+function updateLandHints(){ const r = parseFloat(document.getElementById('rLand').value); const rhint = document.getElementById('rLandHint'); if(!isNaN(r) && r>0){ rhint.textContent = `${r} acre = ${(r*ACRE_TO_SQM).toFixed(2)} sqm`; rhint.className='hint-line ok'; } else { rhint.textContent=''; rhint.className='hint-line'; } const c = parseFloat(document.getElementById('cLand').value); const chint = document.getElementById('cLandHint'); if(!isNaN(c) && c>0){ chint.textContent = `${c} acre = ${(c*ACRE_TO_SQM).toFixed(2)} sqm`; chint.className='hint-line ok'; } else { chint.textContent=''; chint.className='hint-line'; } }
+document.addEventListener('input', e=>{ if(e.target.id==='eFloorArea') updateFloorHint(); if(e.target.id==='rLand' || e.target.id==='cLand') updateLandHints(); });
 
-/* ---- WIZARD ---- */
-function showStep(n){
-  currentStep = n;
-  document.querySelectorAll('.wiz-step').forEach(el=>el.classList.remove('active'));
-  if(n===1){ document.getElementById('wizStep1').classList.add('active'); return; }
-  if(n===2){
-    if(currentType==='Residential') document.getElementById('wizStep2Res').classList.add('active');
-    else if(currentType==='Commercial') document.getElementById('wizStep2Com').classList.add('active');
-    return;
-  }
-  if(n===3){
-    if(currentType==='Residential') document.getElementById('wizStep3Res').classList.add('active');
-    else if(currentType==='Commercial') document.getElementById('wizStep3Com').classList.add('active');
-  }
-}
-function pickType(t){
-  currentType = t;
-  document.querySelectorAll('input[name=ptype]').forEach(r=>{ if(r.value===t) r.checked = true; });
-  document.getElementById('rcRes').classList.toggle('selected', t==='Residential');
-  document.getElementById('rcCom').classList.toggle('selected', t==='Commercial');
-  document.getElementById('wiz1Next').disabled = false;
-  document.getElementById('resLandWrapper').style.display = (t==='Residential') ? 'flex' : 'none';
-}
-function onSubTypePick(){
-  const res = document.getElementById('eResSub').value;
-  const com = document.getElementById('eComSub').value;
-  if(currentType==='Residential'){
-    document.getElementById('wiz2NextRes').disabled = !res;
-    document.getElementById('resDetailsSub').textContent = res ? `Residential ${res}` : '—';
-    document.getElementById('errResSub').classList.remove('show');
-  } else {
-    document.getElementById('wiz2NextCom').disabled = !com;
-    document.getElementById('comDetailsSub').textContent = com ? `Commercial ${com}` : '—';
-    document.getElementById('errComSub').classList.remove('show');
-  }
-}
-function wizNext(step){
-  if(step===1){
-    if(!currentType){ toast('Please select Residential or Commercial'); return; }
-    showStep(2);
-  } else if(step===2){
-    if(currentType==='Residential' && !document.getElementById('eResSub').value){
-      document.getElementById('errResSub').classList.add('show'); return;
-    }
-    if(currentType==='Commercial' && !document.getElementById('eComSub').value){
-      document.getElementById('errComSub').classList.add('show'); return;
-    }
-    showStep(3);
-  }
-}
-function wizBack(step){
-  if(step===2) showStep(1);
-  else if(step===3) showStep(2);
-}
-function onTxTypeChange(){
-  const isSale = document.getElementById('eTxType').value === 'Sale';
-  document.getElementById('amountStar').style.display = isSale ? 'inline' : 'none';
-}
+/* WIZARD */
+function showStep(n){ currentStep = n; document.querySelectorAll('.wiz-step').forEach(el=>el.classList.remove('active')); if(n===1){ document.getElementById('wizStep1').classList.add('active'); return; } if(n===2){ if(currentType==='Residential') document.getElementById('wizStep2Res').classList.add('active'); else if(currentType==='Commercial') document.getElementById('wizStep2Com').classList.add('active'); return; } if(n===3){ if(currentType==='Residential') document.getElementById('wizStep3Res').classList.add('active'); else if(currentType==='Commercial') document.getElementById('wizStep3Com').classList.add('active'); } }
+function pickType(t){ currentType = t; document.querySelectorAll('input[name=ptype]').forEach(r=>{ if(r.value===t) r.checked = true; }); document.getElementById('rcRes').classList.toggle('selected', t==='Residential'); document.getElementById('rcCom').classList.toggle('selected', t==='Commercial'); document.getElementById('wiz1Next').disabled = false; document.getElementById('resLandWrapper').style.display = (t==='Residential') ? 'flex' : 'none'; }
+function onSubTypePick(){ const res = document.getElementById('eResSub').value; const com = document.getElementById('eComSub').value; if(currentType==='Residential'){ document.getElementById('wiz2NextRes').disabled = !res; document.getElementById('resDetailsSub').textContent = res ? `Residential ${res}` : '—'; document.getElementById('errResSub').classList.remove('show'); } else { document.getElementById('wiz2NextCom').disabled = !com; document.getElementById('comDetailsSub').textContent = com ? `Commercial ${com}` : '—'; document.getElementById('errComSub').classList.remove('show'); } }
+function wizNext(step){ if(step===1){ if(!currentType){ toast('Please select Residential or Commercial'); return; } showStep(2); } else if(step===2){ if(currentType==='Residential' && !document.getElementById('eResSub').value){ document.getElementById('errResSub').classList.add('show'); return; } if(currentType==='Commercial' && !document.getElementById('eComSub').value){ document.getElementById('errComSub').classList.add('show'); return; } showStep(3); } }
+function wizBack(step){ if(step===2) showStep(1); else if(step===3) showStep(2); }
+function onTxTypeChange(){ const isSale = document.getElementById('eTxType').value === 'Sale'; document.getElementById('amountStar').style.display = isSale ? 'inline' : 'none'; }
 
-/* ---- EDITOR ---- */
+/* EDITOR */
 function openEdit(p, pinLatLng){
   document.getElementById('editTitle').textContent = p ? 'Edit Property' : 'Add Property';
   const f = id => document.getElementById(id);
-  f('eName').value=p?.name||'';
-  f('eDev').value=p?.developer||'';
-  f('eRegion').value=p?.region||'';
-  f('eCity').value=p?.city||'';
-  f('eArea').value=p?.area||'';
-  f('eStreet').value=p?.street||'';
-  f('eGps').value=p?.gps||'';
-  f('eLat').value=(p?.lat ?? pinLatLng?.lat ?? '').toString();
-  f('eLng').value=(p?.lng ?? pinLatLng?.lng ?? '').toString();
-  f('eFloorArea').value=p?.floorArea??'';
-  f('eResSub').value=p?.resSub||'';
-  f('eComSub').value=p?.comSub||'';
-  f('eBed').value=p?.bed??'';
-  f('eBath').value=p?.bath??'';
-  f('eWash').value=p?.wash??'';
-  f('eFloors').value=p?.floors??'';
-  f('cWash').value=p?.type==='Commercial'?(p.wash??''):'';
-  f('cFloors').value=p?.type==='Commercial'?(p.floors??''):'';
-  f('cLand').value=p?.type==='Commercial'?(p.land??''):'';
-  f('rLand').value=p?.type==='Residential'?(p.land??''):'';
-  f('eTxType').value=p?.txType||'Sale';
-  f('eTxDate').value=p?.txDate||'';
-  f('eTerm').value=p?.term??'';
-  f('eTermUnit').value=p?.termUnit||'years';
-  f('eInterest').value=p?.interest||'';
-  f('eTitleStatus').value=p?.titleStatus||'';
-  f('eArms').value=p?.arms||'';
-  f('eAmount').value=p?.amount??'';
-  f('eAmountUsd').value=p?.amountUsd??'';
-  f('eDesc').value=p?.desc||'';
-  f('eSource').value=p?.source||'';
-  f('eDataType').value=p?.dataType||'';
+  f('eName').value=p?.name||''; f('eDev').value=p?.developer||'';
+  f('eRegion').value=p?.region||''; f('eCity').value=p?.city||''; f('eArea').value=p?.area||''; f('eStreet').value=p?.street||''; f('eGps').value=p?.gps||'';
+  f('eLat').value=(p?.lat ?? pinLatLng?.lat ?? '').toString(); f('eLng').value=(p?.lng ?? pinLatLng?.lng ?? '').toString();
+  f('eFloorArea').value=p?.floorArea??''; f('eResSub').value=p?.resSub||''; f('eComSub').value=p?.comSub||'';
+  f('eBed').value=p?.bed??''; f('eBath').value=p?.bath??''; f('eWash').value=p?.wash??''; f('eFloors').value=p?.floors??'';
+  f('cWash').value=p?.type==='Commercial'?(p.wash??''):''; f('cFloors').value=p?.type==='Commercial'?(p.floors??''):'';
+  f('cLand').value=p?.type==='Commercial'?(p.land??''):''; f('rLand').value=p?.type==='Residential'?(p.land??''):'';
+  f('eTxType').value=p?.txType||'Sale'; f('eTxDate').value=p?.txDate||''; f('eTerm').value=p?.term??''; f('eTermUnit').value=p?.termUnit||'years';
+  f('eInterest').value=p?.interest||''; f('eTitleStatus').value=p?.titleStatus||''; f('eArms').value=p?.arms||'';
+  f('eAmount').value=p?.amount??''; f('eAmountUsd').value=p?.amountUsd??'';
+  f('eDesc').value=p?.desc||''; f('eSource').value=p?.source||''; f('eDataType').value=p?.dataType||'';
   document.querySelectorAll('#editor .err').forEach(e=>e.classList.remove('show'));
   document.querySelectorAll('#editor .invalid').forEach(e=>e.classList.remove('invalid'));
   document.getElementById('editor').dataset.editId = p?.id||'';
   document.getElementById('editor').classList.add('open');
-
   currentType = p?.type || '';
   if(currentType){
     pickType(currentType);
-    if(currentType==='Residential' && p?.resSub){
-      document.getElementById('wiz2NextRes').disabled = false;
-      document.getElementById('resDetailsSub').textContent = `Residential ${p.resSub}`;
-      showStep(3);
-    } else if(currentType==='Commercial' && p?.comSub){
-      document.getElementById('wiz2NextCom').disabled = false;
-      document.getElementById('comDetailsSub').textContent = `Commercial ${p.comSub}`;
-      showStep(3);
-    } else {
-      showStep(2);
-    }
+    if(currentType==='Residential' && p?.resSub){ document.getElementById('wiz2NextRes').disabled = false; document.getElementById('resDetailsSub').textContent = `Residential ${p.resSub}`; showStep(3); }
+    else if(currentType==='Commercial' && p?.comSub){ document.getElementById('wiz2NextCom').disabled = false; document.getElementById('comDetailsSub').textContent = `Commercial ${p.comSub}`; showStep(3); }
+    else showStep(2);
   } else {
-    document.getElementById('rcRes').classList.remove('selected');
-    document.getElementById('rcCom').classList.remove('selected');
-    document.getElementById('wiz1Next').disabled = true;
-    document.getElementById('resLandWrapper').style.display = 'none';
+    document.getElementById('rcRes').classList.remove('selected'); document.getElementById('rcCom').classList.remove('selected');
+    document.getElementById('wiz1Next').disabled = true; document.getElementById('resLandWrapper').style.display = 'none';
     showStep(1);
   }
-  onTxTypeChange();
-  formatGps(document.getElementById('eGps'));
-  updateFloorHint(); updateLandHints();
-  updateFxBanner();
-  fetchFxRate(false);
+  onTxTypeChange(); formatGps(document.getElementById('eGps')); updateFloorHint(); updateLandHints();
+  updateFxBanner(); fetchFxRate(false);
   setTimeout(()=>document.getElementById('eName').focus(),100);
 }
-function closeEditor(){ document.getElementById('editor').classList.remove('open'); pendingPin=null; }
-function numInRange(el, min, max, label, errs){
-  if(el.value.trim()==='') return null;
-  const v = Number(el.value);
-  if(isNaN(v) || v<min || v>max){
-    el.classList.add('invalid');
-    errs.push(`${label} must be between ${min} and ${max}`);
-    return undefined;
-  }
-  el.classList.remove('invalid');
-  return v;
-}
-function intInRange(el, min, max, label, errs){
-  const v = numInRange(el, min, max, label, errs);
-  if(v===null || v===undefined) return v;
-  if(!Number.isInteger(v)){ el.classList.add('invalid'); errs.push(`${label} must be a whole number`); return undefined; }
-  return v;
-}
+function closeEditor(){ document.getElementById('editor').classList.remove('open'); pendingPin=null; lastFocusedFieldId = null; }
+function numInRange(el, min, max, label, errs){ if(el.value.trim()==='') return null; const v = Number(el.value); if(isNaN(v) || v<min || v>max){ el.classList.add('invalid'); errs.push(`${label} must be between ${min} and ${max}`); return undefined; } el.classList.remove('invalid'); return v; }
+function intInRange(el, min, max, label, errs){ const v = numInRange(el, min, max, label, errs); if(v===null || v===undefined) return v; if(!Number.isInteger(v)){ el.classList.add('invalid'); errs.push(`${label} must be a whole number`); return undefined; } return v; }
 function saveEditor(){
   const f = id => document.getElementById(id).value.trim();
   const errs = [];
   document.querySelectorAll('#editor .err').forEach(e=>e.classList.remove('show'));
   document.querySelectorAll('#editor .invalid').forEach(e=>e.classList.remove('invalid'));
-  if(!f('eName') || f('eName').length>120){
-    document.getElementById('eName').classList.add('invalid');
-    document.getElementById('errName').classList.add('show');
-    errs.push('Property Name is required (1–120 chars)');
-  }
+  if(!f('eName') || f('eName').length>120){ document.getElementById('eName').classList.add('invalid'); document.getElementById('errName').classList.add('show'); errs.push('Property Name is required (1–120 chars)'); }
   if(!f('eRegion')){ document.getElementById('eRegion').classList.add('invalid'); document.getElementById('errRegion').classList.add('show'); errs.push('Region is required'); }
   if(!f('eArea')){ document.getElementById('eArea').classList.add('invalid'); document.getElementById('errArea').classList.add('show'); errs.push('Area is required'); }
   if(!currentType) errs.push('Property Type is required (Residential or Commercial)');
@@ -1292,11 +1338,7 @@ function saveEditor(){
   if(currentType==='Residential' && !resSub){ document.getElementById('errResSub').classList.add('show'); errs.push('Residential Sub-Type is required'); }
   if(currentType==='Commercial' && !comSub){ document.getElementById('errComSub').classList.add('show'); errs.push('Commercial Sub-Type is required'); }
   const floorArea = numInRange(document.getElementById('eFloorArea'), 1, 100000, 'Floor Area', errs);
-  if(floorArea===null){
-    document.getElementById('errFloorArea').classList.add('show');
-    document.getElementById('eFloorArea').classList.add('invalid');
-    errs.push('Floor Area (sqm) is required');
-  }
+  if(floorArea===null){ document.getElementById('errFloorArea').classList.add('show'); document.getElementById('eFloorArea').classList.add('invalid'); errs.push('Floor Area (sqm) is required'); }
   let bed=null, bath=null, wash=null, floors=null, land=null;
   if(currentType==='Residential'){
     bed = intInRange(document.getElementById('eBed'), 0, 20, 'Bedrooms', errs);
@@ -1304,85 +1346,53 @@ function saveEditor(){
     wash = intInRange(document.getElementById('eWash'), 0, 20, 'Washrooms', errs);
     floors = intInRange(document.getElementById('eFloors'), 0, 50, 'Total Floors', errs);
     land = numInRange(document.getElementById('rLand'), 0.01, 10000, 'Land Size', errs);
-    if(land===null){
-      document.getElementById('errRLand').classList.add('show');
-      document.getElementById('rLand').classList.add('invalid');
-      errs.push('Land Size (acre) is required for Residential');
-    }
+    if(land===null){ document.getElementById('errRLand').classList.add('show'); document.getElementById('rLand').classList.add('invalid'); errs.push('Land Size (acre) is required for Residential'); }
   } else if(currentType==='Commercial'){
     wash = intInRange(document.getElementById('cWash'), 0, 20, 'Washrooms', errs);
     floors = intInRange(document.getElementById('cFloors'), 0, 50, 'Total Floors', errs);
     land = numInRange(document.getElementById('cLand'), 0.01, 10000, 'Land Size', errs);
-    if(land===null){
-      document.getElementById('errCLand').classList.add('show');
-      document.getElementById('cLand').classList.add('invalid');
-      errs.push('Land Size (acre) is required for Commercial');
-    }
+    if(land===null){ document.getElementById('errCLand').classList.add('show'); document.getElementById('cLand').classList.add('invalid'); errs.push('Land Size (acre) is required for Commercial'); }
   }
-  const latEl = document.getElementById('eLat');
-  const lngEl = document.getElementById('eLng');
+  const latEl = document.getElementById('eLat'); const lngEl = document.getElementById('eLng');
   let lat=null, lng=null;
-  if(latEl.value.trim()!==''){
-    const v = Number(latEl.value);
-    if(isNaN(v)||v<-1.5||v>11.5){ latEl.classList.add('invalid'); document.getElementById('errLat').classList.add('show'); errs.push('Latitude must be between -1.5 and 11.5'); }
-    else lat = v;
-  }
-  if(lngEl.value.trim()!==''){
-    const v = Number(lngEl.value);
-    if(isNaN(v)||v<-3.5||v>1.5){ lngEl.classList.add('invalid'); document.getElementById('errLng').classList.add('show'); errs.push('Longitude must be between -3.5 and 1.5'); }
-    else lng = v;
-  }
-  const gps = f('eGps');
-  if(gps && !/^[A-Z]{2}-\d{3}-\d{4}$/.test(gps)){
-    document.getElementById('eGps').classList.add('invalid');
-    errs.push('Ghana Post GPS format is invalid (AA-###-####)');
-  }
+  if(latEl.value.trim()!==''){ const v = Number(latEl.value); if(isNaN(v)||v<-1.5||v>11.5){ latEl.classList.add('invalid'); document.getElementById('errLat').classList.add('show'); errs.push('Latitude must be between -1.5 and 11.5'); } else lat = v; }
+  if(lngEl.value.trim()!==''){ const v = Number(lngEl.value); if(isNaN(v)||v<-3.5||v>1.5){ lngEl.classList.add('invalid'); document.getElementById('errLng').classList.add('show'); errs.push('Longitude must be between -3.5 and 1.5'); } else lng = v; }
+  const gps = f('eGps'); if(gps && !/^[A-Z]{2}-\d{3}-\d{4}$/.test(gps)){ document.getElementById('eGps').classList.add('invalid'); errs.push('Ghana Post GPS format is invalid (AA-###-####)'); }
   const txType = f('eTxType');
   const amount = numInRange(document.getElementById('eAmount'), 0, 100000000000, 'Amount (GHS)', errs);
-  if(txType==='Sale' && (amount===null || amount===0)){
-    document.getElementById('eAmount').classList.add('invalid');
-    document.getElementById('errAmount').classList.add('show');
-    errs.push('Amount (GHS) is required for Sale transactions');
-  }
+  if(txType==='Sale' && (amount===null || amount===0)){ document.getElementById('eAmount').classList.add('invalid'); document.getElementById('errAmount').classList.add('show'); errs.push('Amount (GHS) is required for Sale transactions'); }
   const amountUsd = numInRange(document.getElementById('eAmountUsd'), 0, 100000000000, 'Amount (USD)', errs);
-  if(errs.length){ toast('⚠️ ' + errs[0]); return; }
+  if(errs.length){ toast('⚠️ ' + errs[0]); chatReply('Please fix: ' + errs[0], 'warn'); return; }
+  pushUndo('save');
   const landSqm = land!=null ? +(land * ACRE_TO_SQM).toFixed(2) : null;
   const editId=document.getElementById('editor').dataset.editId;
   const existing=editId?props.find(p=>p.id===editId):null;
   const rec={
     id:editId||('p_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),
     name:f('eName'),developer:f('eDev'),type:currentType,
-    resSub: currentType==='Residential' ? resSub : '',
-    comSub: currentType==='Commercial' ? comSub : '',
+    resSub: currentType==='Residential' ? resSub : '', comSub: currentType==='Commercial' ? comSub : '',
     region:f('eRegion'),city:f('eCity'),area:f('eArea'),street:f('eStreet'),gps:gps,
-    lat:lat, lng:lng,
-    bed, bath, wash, floors,
-    floorArea:floorArea,
-    land:land, landSqm:landSqm,
-    txType:txType, txDate:f('eTxDate'),
-    term:intInRange(document.getElementById('eTerm'), 0, 999, 'Unexpired Term', []) ?? null,
+    lat:lat, lng:lng, bed, bath, wash, floors, floorArea:floorArea, land:land, landSqm:landSqm,
+    txType:txType, txDate:f('eTxDate'), term:intInRange(document.getElementById('eTerm'), 0, 999, 'Unexpired Term', []) ?? null,
     termUnit:document.getElementById('eTermUnit').value,
     interest:f('eInterest'), titleStatus:f('eTitleStatus'), arms:f('eArms'),
-    amount:amount, amountUsd:amountUsd,
-    desc:f('eDesc'), source:f('eSource'), dataType:f('eDataType'),
-    createdAt:existing?.createdAt||new Date().toISOString(),
-    updatedAt:new Date().toISOString()
+    amount:amount, amountUsd:amountUsd, desc:f('eDesc'), source:f('eSource'), dataType:f('eDataType'),
+    createdAt:existing?.createdAt||new Date().toISOString(), updatedAt:new Date().toISOString()
   };
   if(existing){ props[props.findIndex(p=>p.id===editId)]=rec; } else { props.unshift(rec); }
   save(); closeEditor(); refresh(); toast('✓ Property Saved Successfully');
+  chatReply('Saved ' + rec.name + ' to the map', 'success');
 }
 
-/* ---- EXPORTS ---- */
+/* EXPORTS */
 function escapeXml(s){ return String(s??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c])); }
 function csvCell(v){ if(v==null) return ''; const s=String(v); if(/[",\n]/.test(s)) return '"'+s.replace(/"/g,'""')+'"'; return s; }
 function exportCSV(){
-  const data = getVisible();
-  if(!data.length){ toast('No properties to export'); return; }
+  const data = getVisible(); if(!data.length){ toast('No properties to export'); return; }
   const headers=['Property Name','Developer','Property Type','Sub-Type','Region','City','Neighbourhood','Street','Ghana Post GPS','Latitude','Longitude','Bedrooms','Bathrooms','Washrooms','Total Floors','Floor Area (sqm)','Land Size (acre)','Land Size (sqm)','Transaction Type','Unexpired Term','Term Unit','Interest','Title Status','Date of Transaction','Arms Length','Amount (GHS)','Amount (USD)','Description','Source of Data','Data Type'];
   const rows = data.map(p=>[p.name,p.developer,p.type,p.type==='Residential'?p.resSub:p.comSub,p.region,p.city,p.area,p.street,p.gps,p.lat!=null?p.lat.toFixed(7):'',p.lng!=null?p.lng.toFixed(7):'',p.bed,p.bath,p.wash,p.floors,p.floorArea,p.land,p.landSqm,p.txType,p.term,p.termUnit,p.interest,p.titleStatus,p.txDate,p.arms,p.amount,p.amountUsd,p.desc,p.source,p.dataType]);
   const csv = '\uFEFF'+[headers,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
-  downloadBlob(csv,'ghana-properties.csv','text/csv;charset=utf-8');
-  toast('CSV downloaded');
+  downloadBlob(csv,'ghana-properties.csv','text/csv;charset=utf-8'); toast('CSV downloaded');
 }
 function buildKML(){
   const data = getVisible();
@@ -1391,147 +1401,53 @@ function buildKML(){
 ${data.map(p=>{
     const coords = (p.lat!=null && p.lng!=null) ? `${p.lng},${p.lat},0` : '';
     const sub = p.type==='Residential' ? p.resSub : p.comSub;
-    const descRows = [
-      ['Developer',p.developer],['Type',p.type],['Sub-Type',sub],['Region',p.region],['City',p.city],
-      ['Area',p.area],['Street',p.street],['GPS',p.gps],
-      ['Bed',p.bed],['Bath',p.bath],['Wash',p.wash],['Floors',p.floors],
-      ['Floor Area',fmtFloorArea(p)],['Land Size',fmtLand(p)],
-      ['Transaction',p.txType],['Term',fmtTerm(p)],['Interest',p.interest],
-      ['Title',p.titleStatus],['Date',p.txDate],['Arms Length',p.arms],
-      ['Amount GHS',p.amount],['Amount USD',p.amountUsd],
-      ['Source',p.source],['Data Type',p.dataType]
-    ].filter(([k,v])=>v!=null && String(v).trim()!=='').map(([k,v])=>`<b>${escapeXml(k)}:</b> ${escapeXml(v)}`).join('<br/>');
+    const descRows = [['Developer',p.developer],['Type',p.type],['Sub-Type',sub],['Region',p.region],['City',p.city],['Area',p.area],['Street',p.street],['GPS',p.gps],['Bed',p.bed],['Bath',p.bath],['Wash',p.wash],['Floors',p.floors],['Floor Area',fmtFloorArea(p)],['Land Size',fmtLand(p)],['Transaction',p.txType],['Term',fmtTerm(p)],['Interest',p.interest],['Title',p.titleStatus],['Date',p.txDate],['Arms Length',p.arms],['Amount GHS',p.amount],['Amount USD',p.amountUsd],['Source',p.source],['Data Type',p.dataType]].filter(([k,v])=>v!=null && String(v).trim()!=='').map(([k,v])=>`<b>${escapeXml(k)}:</b> ${escapeXml(v)}`).join('<br/>');
     return `    <Placemark><name>${escapeXml(p.name||'Untitled')}</name><description><![CDATA[${descRows}${p.desc?'<br/><br/>'+escapeXml(p.desc):''}]]></description>${coords?`<Point><coordinates>${coords}</coordinates></Point>`:''}</Placemark>`;
   }).join('\n')}
 </Document></kml>`;
 }
-function exportKML(){
-  if(!getVisible().length){ toast('No properties to export'); return; }
-  downloadBlob(buildKML(),'ghana-properties.kml','application/vnd.google-earth.kml+xml');
-  toast('KML downloaded');
-}
+function exportKML(){ if(!getVisible().length){ toast('No properties to export'); return; } downloadBlob(buildKML(),'ghana-properties.kml','application/vnd.google-earth.kml+xml'); toast('KML downloaded'); }
 async function exportKMZ(){
   if(!getVisible().length){ toast('No properties to export'); return; }
   const kml = buildKML();
   if(typeof CompressionStream !== 'undefined'){
-    try{
-      const enc = new TextEncoder().encode(kml);
-      const cs = new CompressionStream('deflate');
-      const stream = new Blob([enc]).stream().pipeThrough(cs);
-      const compressed = await new Response(stream).arrayBuffer();
-      const zip = buildZip(new Uint8Array(compressed), new TextEncoder().encode('doc.kml'));
-      downloadBlob(zip,'ghana-properties.kmz','application/vnd.google-earth.kmz');
-      toast('KMZ downloaded'); return;
-    }catch(e){ console.warn(e); }
+    try{ const enc = new TextEncoder().encode(kml); const cs = new CompressionStream('deflate'); const stream = new Blob([enc]).stream().pipeThrough(cs); const compressed = await new Response(stream).arrayBuffer(); const zip = buildZip(new Uint8Array(compressed), new TextEncoder().encode('doc.kml')); downloadBlob(zip,'ghana-properties.kmz','application/vnd.google-earth.kmz'); toast('KMZ downloaded'); return; }catch(e){ console.warn(e); }
   }
-  downloadBlob(kml,'ghana-properties.kml','application/vnd.google-earth.kml+xml');
-  toast('KMZ unsupported — KML downloaded');
+  downloadBlob(kml,'ghana-properties.kml','application/vnd.google-earth.kml+xml'); toast('KMZ unsupported — KML downloaded');
 }
 function buildZip(deflated, filenameBytes){
-  const crc = crc32(deflated);
-  const fnLen = filenameBytes.length;
-  const local = new Uint8Array(30 + fnLen + deflated.length);
-  const dv = new DataView(local.buffer);
-  dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true);
-  dv.setUint16(8, 8, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
-  dv.setUint32(14, crc, true); dv.setUint32(18, deflated.length, true); dv.setUint32(22, deflated.length, true);
-  dv.setUint16(26, fnLen, true); dv.setUint16(28, 0, true);
+  const crc = crc32(deflated); const fnLen = filenameBytes.length;
+  const local = new Uint8Array(30 + fnLen + deflated.length); const dv = new DataView(local.buffer);
+  dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true); dv.setUint16(8, 8, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+  dv.setUint32(14, crc, true); dv.setUint32(18, deflated.length, true); dv.setUint32(22, deflated.length, true); dv.setUint16(26, fnLen, true); dv.setUint16(28, 0, true);
   local.set(filenameBytes, 30); local.set(deflated, 30 + fnLen);
-  const central = new Uint8Array(46 + fnLen);
-  const cdv = new DataView(central.buffer);
-  cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
-  cdv.setUint16(8, 0, true); cdv.setUint16(10, 8, true); cdv.setUint16(12, 0, true); cdv.setUint16(14, 0, true);
-  cdv.setUint32(16, crc, true); cdv.setUint32(20, deflated.length, true); cdv.setUint32(24, deflated.length, true);
-  cdv.setUint16(28, fnLen, true); cdv.setUint16(30, 0, true); cdv.setUint16(32, 0, true);
-  cdv.setUint16(34, 0, true); cdv.setUint16(36, 0, true); cdv.setUint32(38, 0, true); cdv.setUint32(42, 0, true);
+  const central = new Uint8Array(46 + fnLen); const cdv = new DataView(central.buffer);
+  cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true); cdv.setUint16(8, 0, true); cdv.setUint16(10, 8, true); cdv.setUint16(12, 0, true); cdv.setUint16(14, 0, true);
+  cdv.setUint32(16, crc, true); cdv.setUint32(20, deflated.length, true); cdv.setUint32(24, deflated.length, true); cdv.setUint16(28, fnLen, true); cdv.setUint16(30, 0, true); cdv.setUint16(32, 0, true); cdv.setUint16(34, 0, true); cdv.setUint16(36, 0, true); cdv.setUint32(38, 0, true); cdv.setUint32(42, 0, true);
   central.set(filenameBytes, 46);
-  const eocd = new Uint8Array(22);
-  const edv = new DataView(eocd.buffer);
-  edv.setUint32(0, 0x06054b50, true); edv.setUint16(4, 0, true); edv.setUint16(6, 0, true);
-  edv.setUint16(8, 1, true); edv.setUint16(10, 1, true);
-  edv.setUint32(12, central.length, true); edv.setUint32(16, local.length, true); edv.setUint16(20, 0, true);
-  const out = new Uint8Array(local.length + central.length + eocd.length);
-  out.set(local, 0); out.set(central, local.length); out.set(eocd, local.length + central.length);
-  return out;
+  const eocd = new Uint8Array(22); const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(4, 0, true); edv.setUint16(6, 0, true); edv.setUint16(8, 1, true); edv.setUint16(10, 1, true); edv.setUint32(12, central.length, true); edv.setUint32(16, local.length, true); edv.setUint16(20, 0, true);
+  const out = new Uint8Array(local.length + central.length + eocd.length); out.set(local, 0); out.set(central, local.length); out.set(eocd, local.length + central.length); return out;
 }
 let crcTable = null;
-function crc32(buf){
-  if(!crcTable){ crcTable = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); crcTable[n]=c>>>0; } }
-  let crc=0xFFFFFFFF;
-  for(let i=0;i<buf.length;i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc>>>8);
-  return (crc ^ 0xFFFFFFFF)>>>0;
-}
+function crc32(buf){ if(!crcTable){ crcTable = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); crcTable[n]=c>>>0; } } let crc=0xFFFFFFFF; for(let i=0;i<buf.length;i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc>>>8); return (crc ^ 0xFFFFFFFF)>>>0; }
 function exportGeoJSON(){
-  const data = getVisible();
-  if(!data.length){ toast('No properties to export'); return; }
-  const fc = { type:'FeatureCollection', features: data.filter(p=>p.lat!=null && p.lng!=null).map(p=>({
-    type:'Feature', geometry:{type:'Point',coordinates:[p.lng,p.lat]},
-    properties:{
-      name:p.name,developer:p.developer,type:p.type,resSub:p.resSub,comSub:p.comSub,
-      region:p.region,city:p.city,area:p.area,street:p.street,gps:p.gps,
-      bed:p.bed,bath:p.bath,wash:p.wash,floors:p.floors,
-      floorArea:p.floorArea,land:p.land,landSqm:p.landSqm,
-      txType:p.txType,txDate:p.txDate,term:p.term,termUnit:p.termUnit,
-      interest:p.interest,titleStatus:p.titleStatus,arms:p.arms,
-      amount:p.amount,amountUsd:p.amountUsd,desc:p.desc,source:p.source,dataType:p.dataType
-    }
-  }))};
-  downloadBlob(JSON.stringify(fc,null,2),'ghana-properties.geojson','application/geo+json');
-  toast('GeoJSON downloaded');
+  const data = getVisible(); if(!data.length){ toast('No properties to export'); return; }
+  const fc = { type:'FeatureCollection', features: data.filter(p=>p.lat!=null && p.lng!=null).map(p=>({ type:'Feature', geometry:{type:'Point',coordinates:[p.lng,p.lat]}, properties:{name:p.name,developer:p.developer,type:p.type,resSub:p.resSub,comSub:p.comSub,region:p.region,city:p.city,area:p.area,street:p.street,gps:p.gps,bed:p.bed,bath:p.bath,wash:p.wash,floors:p.floors,floorArea:p.floorArea,land:p.land,landSqm:p.landSqm,txType:p.txType,txDate:p.txDate,term:p.term,termUnit:p.termUnit,interest:p.interest,titleStatus:p.titleStatus,arms:p.arms,amount:p.amount,amountUsd:p.amountUsd,desc:p.desc,source:p.source,dataType:p.dataType} })) };
+  downloadBlob(JSON.stringify(fc,null,2),'ghana-properties.geojson','application/geo+json'); toast('GeoJSON downloaded');
 }
-function exportJSON(){
-  downloadBlob(JSON.stringify(props,null,2),'ghana-properties-backup.json','application/json');
-  toast('Backup downloaded');
-}
+function exportJSON(){ downloadBlob(JSON.stringify(props,null,2),'ghana-properties-backup.json','application/json'); toast('Backup downloaded'); }
 function importJSON(){
-  const input = document.createElement('input');
-  input.type='file'; input.accept='.json,application/json';
-  input.onchange = e=>{
-    const file = e.target.files[0]; if(!file) return;
-    const r = new FileReader();
-    r.onload = ev=>{
-      try{
-        const data = JSON.parse(ev.target.result);
-        if(!Array.isArray(data)) throw new Error('Not an array');
-        if(!confirm(`Restore ${data.length} properties? This will replace current data.`)) return;
-        props = data; save(); refresh(); toast('Backup restored');
-      }catch(err){ toast('Invalid backup file'); }
-    };
-    r.readAsText(file);
-  };
+  const input = document.createElement('input'); input.type='file'; input.accept='.json,application/json';
+  input.onchange = e=>{ const file = e.target.files[0]; if(!file) return; const r = new FileReader(); r.onload = ev=>{ try{ const data = JSON.parse(ev.target.result); if(!Array.isArray(data)) throw new Error('Not an array'); if(!confirm(`Restore ${data.length} properties?`)) return; pushUndo('restore'); props = data; save(); refresh(); toast('Backup restored'); }catch(err){ toast('Invalid backup file'); } }; r.readAsText(file); };
   input.click();
 }
-function openMyMapsImport(){
-  toast('Download KML first, then create a new map and import');
-  setTimeout(()=>window.open('https://www.google.com/maps/d/','_blank'), 800);
-}
-function copyMap(){
-  const data = btoa(unescape(encodeURIComponent(JSON.stringify(props))));
-  const url = location.href.split('#')[0] + '#map=' + data;
-  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(url).then(()=>toast('Map link copied'),()=>prompt('Copy this link:',url)); }
-  else prompt('Copy this link:', url);
-}
-function embedMap(){
-  const base = location.href.split('#')[0];
-  const data = btoa(unescape(encodeURIComponent(JSON.stringify(props))));
-  const url = base + '#map=' + data;
-  const snippet = `<iframe src="${url}" width="100%" height="600" style="border:0;border-radius:12px" allowfullscreen loading="lazy"></iframe>`;
-  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(snippet).then(()=>toast('Embed code copied'),()=>prompt('Copy embed code:',snippet)); }
-  else prompt('Copy embed code:', snippet);
-}
+function openMyMapsImport(){ toast('Download KML first, then create a new map and import'); setTimeout(()=>window.open('https://www.google.com/maps/d/','_blank'), 800); }
+function copyMap(){ const data = btoa(unescape(encodeURIComponent(JSON.stringify(props)))); const url = location.href.split('#')[0] + '#map=' + data; if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(url).then(()=>toast('Map link copied'),()=>prompt('Copy this link:',url)); } else prompt('Copy this link:', url); }
+function embedMap(){ const base = location.href.split('#')[0]; const data = btoa(unescape(encodeURIComponent(JSON.stringify(props)))); const url = base + '#map=' + data; const snippet = `<iframe src="${url}" width="100%" height="600" style="border:0;border-radius:12px" allowfullscreen loading="lazy"></iframe>`; if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(snippet).then(()=>toast('Embed code copied'),()=>prompt('Copy embed code:',snippet)); } else prompt('Copy embed code:', snippet); }
 function printMap(){ window.print(); }
-function clearAll(){
-  if(!confirm('Delete ALL properties? This cannot be undone.')) return;
-  if(!confirm('Are you absolutely sure? All data will be lost.')) return;
-  props = []; save(); refresh(); toast('All data cleared');
-}
-function downloadBlob(data, filename, mime){
-  const blob = data instanceof Blob ? data : new Blob([data], {type:mime||'application/octet-stream'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 3000);
-}
+function clearAll(){ if(!confirm('Delete ALL properties? This cannot be undone.')) return; if(!confirm('Are you absolutely sure?')) return; pushUndo('clear all'); props = []; save(); refresh(); toast('All data cleared'); chatReply('All data cleared. Say undo if this was a mistake.', 'warn'); }
+function downloadBlob(data, filename, mime){ const blob = data instanceof Blob ? data : new Blob([data], {type:mime||'application/octet-stream'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 3000); }
 function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tid); t._tid=setTimeout(()=>t.classList.remove('show'),3200); }
 
@@ -1542,14 +1458,7 @@ refresh();
 fetchFxRate(false);
 initVoice();
 if(location.hash.startsWith('#map=') || location.hash.startsWith('#data=')){
-  try{
-    const raw = location.hash.slice(location.hash.indexOf('=')+1);
-    const shared = JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if(Array.isArray(shared) && shared.length){
-      if(confirm(`This link contains ${shared.length} shared properties. Load them?`)){ props = shared; save(); refresh(); }
-    }
-    history.replaceState(null,'',location.pathname);
-  }catch(e){ console.warn('Bad share link', e); }
+  try{ const raw = location.hash.slice(location.hash.indexOf('=')+1); const shared = JSON.parse(decodeURIComponent(escape(atob(raw)))); if(Array.isArray(shared) && shared.length){ if(confirm(`This link contains ${shared.length} shared properties. Load them?`)){ props = shared; save(); refresh(); } } history.replaceState(null,'',location.pathname); }catch(e){ console.warn('Bad share link', e); }
 }
 </script>
 </body>
